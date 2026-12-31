@@ -51,6 +51,12 @@ jobs:
           mkdir -p _site
           cp -r index.html sw.js manifest.json .nojekyll icons test themes _site/
 
+      # 配る分だけ、画面に出ない注釈と字下げを取り除いて軽くする（元のファイルは変えない）
+      - name: Slim pages
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts esbuild@0.25.12
+          node scripts/slim.cjs _site/test/index.html
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
