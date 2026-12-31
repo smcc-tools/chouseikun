@@ -1696,6 +1696,140 @@ body.gourmet-open #gFrame {
 :root[data-theme="pokemon"] .wl-empty { border: 1.5px solid var(--frame-blue); background: var(--surface); }
 :root[data-theme="pokemon"] img.theme-art-empty { padding: 0; background: none; border: none; border-radius: 0; }
 :root[data-theme="pokemon"] .toast { background: var(--text); }
+/* ════════ 動き ════════
+   押した・届いた・決まった、が目で分かるようにする。動かすのは変わった所だけで、
+   画面を開いたまま何も起きていないときは止まっている */
+:root { --spring: cubic-bezier(.34,1.56,.64,1); --glide: cubic-bezier(.22,.8,.24,1); }
+
+/* 押した手ごたえ */
+:is(.btn, .register-btn, .confirm-btn, .date-del-btn, .edit-btn, .reorder-btn, .bulk-vote-btn, .hostnav-btn, .my-event-tab, .copy-num) { transition: transform .18s var(--glide), background .18s, color .18s, border-color .18s, box-shadow .18s; }
+:is(.btn, .register-btn, .confirm-btn, .date-del-btn, .edit-btn, .reorder-btn, .bulk-vote-btn, .my-event-tab, .copy-num):active { transform: scale(.95); }
+:is(.menu-cta, .menu-tile):active { transform: scale(.97); }
+
+/* ◯△✕：太さのそろった形で描く（テーマの絵があるときは絵のまま） */
+:root:not(.has-vote-art) :is(.vote-btn, .vote-display, .vmark) { font-size: 0 !important; line-height: 0; }
+:root:not(.has-vote-art) :is(.vote-btn, .vote-display, .vmark)::before { content: ''; display: inline-block; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+:root:not(.has-vote-art) .vote-display::before { width: 22px; height: 22px; }
+:root:not(.has-vote-art) .vmark::before { width: 13px; height: 13px; margin-left: 3px; vertical-align: -1px; }
+:root:not(.has-vote-art) .bulk-vote-btn { display: inline-flex; align-items: center; justify-content: center; }
+:root:not(.has-vote-art) td.locked .vote-btn::before { width: 14px; height: 14px; }
+.vote-btn.circle, .vote-display-o, .vmark-o { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3'%3E%3Ccircle cx='12' cy='12' r='8.6'/%3E%3C/svg%3E"); }
+.vote-btn.triangle, .vote-display-t { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M12 4.2 21 19.6H3z'/%3E%3C/svg%3E"); }
+.vote-btn.cross, .vote-display-x, .vmark-x { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='m5 5 14 14M19 5 5 19'/%3E%3C/svg%3E"); }
+
+/* 選んだ印がはずんで、輪が広がる */
+.vote-btn { position: relative; }
+.vote-btn.pop { animation: votePop .42s var(--spring) both; animation-delay: var(--d, 0ms); }
+.vote-btn.pop::after { content: ''; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid var(--ring, var(--green)); pointer-events: none; animation: voteRing .5s ease-out both; animation-delay: var(--d, 0ms); }
+.vote-btn.triangle { --ring: var(--gold); } .vote-btn.cross { --ring: var(--clay); }
+@keyframes votePop { 0% { transform: scale(.72); } 100% { transform: scale(1); } }
+@keyframes voteRing { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(1.5); } }
+.vote-btns:has(.vote-btn.selected) .vote-btn:not(.selected) { opacity: .5; }
+td.locked .vote-btns .vote-btn { opacity: .4; }
+
+/* 日付：数字を主役にし、土日は色で分かるように */
+td.date-cell .dc-d { font-size: 1.12rem; font-weight: 700; letter-spacing: -.01em; }
+td.date-cell .dc-w { font-size: .76rem; margin-left: 1px; }
+td.date-cell .dc-t { font-size: .78rem; font-weight: 600; color: var(--text-muted); margin-left: 5px; }
+td.date-cell .dc-sat { color: var(--sat, #3E6C8F); } /* theme-literal-ok */
+td.date-cell .dc-sun { color: var(--clay); }
+/* 集まり具合：◯は濃く、△はその先に薄く伸びる */
+.tally { display: flex; align-items: center; gap: 7px; margin-top: 6px; }
+.tally-bar { position: relative; flex: 1; height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
+.tally-bar i { position: absolute; inset: 0; border-radius: 3px; transform: scaleX(0); transform-origin: 0 50%; transition: transform .7s var(--glide); transition-delay: var(--d, 0ms); }
+.tally-bar .ty-t { background: var(--gold); opacity: .55; } .tally-bar .ty-o { background: var(--green); }
+.tally-n { min-width: 2.3em; text-align: right; font-size: .74rem; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+td.date-cell.is-best .tally-n { color: var(--green); }
+tr.confirmed-row .ty-o { background: var(--gold); }
+
+/* 新しく届いた回答：列がふわっと光り、印が上から順に入る */
+.just-in { position: relative; }
+.just-in::after { content: ''; position: absolute; inset: 0; background: var(--green); opacity: 0; pointer-events: none; animation: colGlow 1.8s ease-out both; animation-delay: var(--d, 0ms); }
+@keyframes colGlow { 0% { opacity: 0; } 15% { opacity: .17; } 100% { opacity: 0; } }
+.vote-display.pop { display: inline-block; animation: markIn .45s var(--spring) both; animation-delay: var(--d, 0ms); }
+@keyframes markIn { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
+
+/* 右にまだ続きがあるときは、端をうすくして知らせる */
+.table-wrap.more-right { -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) calc(100% - 24px), rgba(0,0,0,.25)); mask-image: linear-gradient(to right, rgba(0,0,0,1) calc(100% - 24px), rgba(0,0,0,.25)); }
+
+/* 日程が決まった瞬間：金色の光が左から右へ抜け、「確定」が判を押すように付く */
+.confirmed-flag { animation: none; }
+tr.just-confirmed .confirmed-flag { animation: stampIn .5s var(--spring) both; animation-delay: var(--stamp, 0ms); }
+@keyframes stampIn { 0% { opacity: 0; transform: scale(2.1) rotate(-9deg); } 100% { opacity: 1; transform: none; } }
+tr.just-confirmed td:not(.date-cell) { position: relative; }
+tr.just-confirmed td { overflow: hidden; }
+tr.just-confirmed td::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.8) 50%, transparent 80%); transform: translateX(-110%); animation: rowSweep .5s ease-in-out both; animation-delay: var(--d, 0ms); }
+@keyframes rowSweep { to { transform: translateX(110%); } }
+
+/* 画面の切り替え：行き先の方向から入ってくる（はみ出した分で画面の幅が広がらないよう切り落とす） */
+.page { overflow-x: clip; }
+@keyframes slideNext { from { opacity: 0; transform: translateX(34px); } to { opacity: 1; transform: none; } }
+@keyframes slidePrev { from { opacity: 0; transform: translateX(-34px); } to { opacity: 1; transform: none; } }
+#hostNav .hostnav-inner { position: relative; }
+#hostNav .hostnav-inner > button { z-index: 1; position: relative; }
+.hn-pill { position: absolute; left: 0; top: 5px; bottom: 5px; width: 0; z-index: 0; border-radius: var(--nav-radius, 13px); background: var(--green); box-shadow: 0 3px 10px rgba(var(--press-rgb,45,66,40),0.25); opacity: 0; }
+.hn-pill.on { opacity: 1; } .hn-pill.move { transition: transform .42s var(--glide), width .42s var(--glide); }
+:root #hostNav.has-pill .hostnav-inner > .hostnav-btn.active { background: transparent; box-shadow: none; border-color: transparent; }
+:root[data-theme="pokemon"] .hn-pill { background: linear-gradient(90deg, var(--btn-from), var(--btn-to)); box-shadow: none; }
+.hostnav-btn.live::after { animation: livePulse 2.4s ease-in-out infinite; }
+@keyframes livePulse { 50% { transform: scale(1.35); } }
+
+/* 参加者に表示中：小さな札にして、読み進めている間は引っ込める */
+#publishBar { transition: transform .35s var(--glide), opacity .25s; }
+#publishBar.is-live #publishViewBtn { min-height: 34px; padding: 6px 16px !important; font-size: .8rem !important; }
+#publishBar.is-live.away { transform: translateY(24px); opacity: 0; }
+
+/* お知らせ */
+#announceDateRow { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+#announceDateRow .ann-date-label { display: none; }
+#announceDateText { font-size: 1.62rem; letter-spacing: -.01em; line-height: 1.3; }
+.count-chip { display: inline-flex; align-items: baseline; gap: 3px; padding: 5px 14px; border-radius: 999px; background: var(--green); color: #fff; font-size: .82rem; font-weight: 700; animation: markIn .5s var(--spring) .15s both; }
+.count-chip b { font-size: 1.22rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+#venueShopRow { text-wrap: pretty; }
+.rise > * { animation: riseIn .5s var(--glide) both; }
+.rise > :nth-child(2) { animation-delay: 50ms; } .rise > :nth-child(3) { animation-delay: 100ms; } .rise > :nth-child(4) { animation-delay: 150ms; } .rise > :nth-child(5) { animation-delay: 200ms; } .rise > :nth-child(n+6) { animation-delay: 250ms; }
+@keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* 精算：集まった金額が伸びていく */
+.collect { margin: 0 0 16px; }
+.collect-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 700; font-size: .9rem; }
+.collect-head b { font-size: 1.5rem; color: var(--green); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.collect-head span:last-child { color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.collect-bar { height: 10px; border-radius: 5px; background: var(--border); overflow: hidden; margin-top: 8px; }
+.collect-bar i { display: block; height: 100%; border-radius: 5px; background: var(--green); transform: scaleX(0); transform-origin: 0 50%; transition: transform .8s var(--glide), background .4s; }
+.collect.done .collect-bar i { background: var(--gold); }
+.settle-paid input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 28px; height: 28px; border: 2px solid var(--text-muted); border-radius: 9px; background: var(--surface) center / 0 no-repeat; transition: background-color .2s, border-color .2s, background-size .32s var(--spring); }
+.settle-paid input[type=checkbox]:checked { background-color: var(--green); border-color: var(--green); background-size: 19px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 12.5 5 5 10-11'/%3E%3C/svg%3E"); }
+.settle-paid input[type=checkbox]:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+.settle-table td { transition: opacity .35s, color .35s; }
+.copy-num { display: inline-flex; align-items: center; min-height: 36px; margin-left: 10px; padding: 0 14px; border: 1px solid var(--green-mid); border-radius: 999px; background: var(--surface); color: var(--green); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.copy-num.ok { background: var(--green); border-color: var(--green); color: #fff; }
+
+/* 割り勘：お金の向きが流れて見える */
+.wl-settle-line .wl-arrow { flex: 0 1 46px; min-width: 26px; height: 12px; font-size: 0; position: relative; overflow: hidden; }
+.wl-settle-line .wl-arrow::before { content: ''; position: absolute; left: 0; right: 5px; top: 5px; height: 2px; background: repeating-linear-gradient(90deg, var(--green) 0 6px, transparent 6px 11px) 0 0 / 22px 100%; animation: flow .5s linear 6; }
+.wl-settle-line .wl-arrow::after { content: ''; position: absolute; right: 1px; top: 2px; width: 6px; height: 6px; border: solid var(--green); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+@keyframes flow { to { background-position: 22px 0; } }
+.wl-expense.just-added { animation: riseIn .5s var(--glide) both; }
+
+/* トップ */
+#menuCard :is(.menu-cta, .menu-tile) { animation: riseIn .5s var(--glide) both; }
+#menuCard .menu-tile:nth-child(1) { animation-delay: 60ms; } #menuCard .menu-tile:nth-child(2) { animation-delay: 100ms; } #menuCard .menu-tile:nth-child(3) { animation-delay: 140ms; } #menuCard .menu-tile:nth-child(4) { animation-delay: 180ms; } #menuCard .menu-tile:nth-child(5) { animation-delay: 220ms; } #menuCard .menu-tile:nth-child(6) { animation-delay: 260ms; }
+.my-event-tabbody > .my-event-item { animation: riseIn .4s var(--glide) both; }
+.my-event-tabbody > :nth-child(2) { animation-delay: 45ms; } .my-event-tabbody > :nth-child(3) { animation-delay: 90ms; } .my-event-tabbody > :nth-child(n+4) { animation-delay: 135ms; }
+.soon-chip { display: inline-block; margin-left: 8px; color: var(--green); font-weight: 700; }
+.bone { height: 64px; border-radius: 14px; margin-bottom: 10px; background: linear-gradient(100deg, var(--line-soft) 30%, var(--surface) 50%, var(--line-soft) 70%) 200% 0 / 220% 100%; animation: shimmerSweep 1.3s linear infinite; }
+
+/* 知らせ：はずんで出る。幹事は下のナビを隠さない高さに */
+.toast { width: max-content; transition: transform .45s var(--spring); }
+@media (max-width: 767px) {
+  .toast { max-width: calc(100vw - 24px); }
+  body.has-hostnav .toast { bottom: 84px; transform: translateX(-50%) translateY(calc(100% + 110px)); }
+  body.publish-bar-open .toast { bottom: 128px; transform: translateX(-50%) translateY(calc(100% + 150px)); }
+  body .toast.show { transform: translateX(-50%) translateY(0) !important; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0ms !important; } }
+
   </style>
 </head>
 <body>
@@ -3743,7 +3877,7 @@ body.gourmet-open #gFrame {
       return;
     }
 
-    list.innerHTML = '<div style="text-align:center;color:#bbb;padding:16px;font-size:0.85rem;">読み込み中…</div>';
+    if (!list.querySelector('.my-event-item')) list.innerHTML = '<div role="status" aria-label="読み込み中"><div class="bone"></div><div class="bone"></div><div class="bone"></div></div>';
     card.style.display = 'block';
 
     let cache;
@@ -3854,6 +3988,8 @@ body.gourmet-open #gFrame {
         ? `${e.dateSource === 'confirmed' ? '確定' : '開催'} ${new Date(e.confirmedTs).getMonth()+1}/${new Date(e.confirmedTs).getDate()}`
         : (isScheduling(e) ? '日程調整中' : '');
       // ホスト/参加タブは絞り込み済みなのでバッジ不要。両者が混在する「終了」タブのみ表示。
+      const at = e.confirmedTs != null && !e.finished ? new Date(e.confirmedTs) : null;
+      const soon = at && countdownParts(`${at.getFullYear()}-${String(at.getMonth()+1).padStart(2,'0')}-${String(at.getDate()).padStart(2,'0')}`, '', new Date());
       const roleBadge = myEventsRole !== 'finished' ? '' : (e.host
         ? `<span style="display:inline-block;font-size:0.66rem;font-weight:700;color:#fff;background:var(--green);border-radius:4px;padding:1px 6px;margin-right:6px;">ホスト</span>`
         : `<span style="display:inline-block;font-size:0.66rem;font-weight:700;color:var(--text-muted);background:#eee;border-radius:4px;padding:1px 6px;margin-right:6px;">参加</span>`);
@@ -3863,7 +3999,7 @@ body.gourmet-open #gFrame {
       return `<div class="my-event-item${e.finished ? ' finished' : ''}">
         <div class="my-event-info">
           <div class="my-event-name">${roleBadge}${escHtml(e.name||'')}</div>
-          <div class="my-event-meta">${statusChip}${dateStr ? `<span style="margin-left:8px;">${dateStr}</span>` : ''}</div>
+          <div class="my-event-meta">${statusChip}${dateStr ? `<span style="margin-left:8px;">${dateStr}</span>` : ''}${soon ? `<span class="soon-chip">${soon.pre}${soon.n ?? ''}${soon.post}</span>` : ''}</div>
         </div>
         <div class="my-event-actions">
           <a class="btn btn-secondary my-event-open" href="${base}?event=${encodeURIComponent(e.eventId)}">開く</a>
@@ -4850,9 +4986,16 @@ body.gourmet-open #gFrame {
       walica: 'walicaCard', settle: 'settleCard', gourmet: 'gourmetCard',
     };
     const EVENT_PAGE_IDS = ['viewCard','settleCard','walicaCard','seatingCard','gourmetCard','announceCard'];
+    let shownPage = null; // いま出しているカード
     let hostView = null; // ホストのローカル作業画面（null=公開中の画面を見る）
     function showEventPage(view) {
       const keep = PAGE_OF[view] || 'viewCard';
+      if (shownPage && shownPage !== keep) {
+        const order = ['viewCard','gourmetCard','announceCard','seatingCard','walicaCard','settleCard'];
+        const el = document.getElementById(keep), dir = order.indexOf(keep) > order.indexOf(shownPage) ? 'slideNext' : 'slidePrev';
+        if (el) el.style.animation = `${dir} .36s cubic-bezier(.22,.8,.24,1)`;
+      }
+      shownPage = keep;
       EVENT_PAGE_IDS.forEach(id => {
         const el = document.getElementById(id);
         // 表示する側はインラインの 'block' で見せる。日程カードだけは他と違い
@@ -4974,6 +5117,7 @@ body.gourmet-open #gFrame {
         if (isLive) b.setAttribute('aria-label', `${base}（参加者に表示中）`);
         else b.removeAttribute('aria-label');
       });
+      moveNavPill();
     }
     // ホストの下部ナビ：作業画面(hostView)を切り替える（activeView=公開は変えない）
     function setHostView(view, opts) {
@@ -5056,6 +5200,7 @@ body.gourmet-open #gFrame {
       const isLive = deriveView(data || {}) === view && (view !== 'settle' || !!(data && data.settlePublished));
       btn.textContent = isLive ? '参加者に表示中' : 'この画面を参加者に表示';
       btn.disabled = isLive;
+      bar.classList.toggle('is-live', isLive);
       btn.dataset.view = view;
     }
     document.getElementById('publishViewBtn')?.addEventListener('click', () => {
@@ -5175,6 +5320,7 @@ body.gourmet-open #gFrame {
             if (row) row.classList.toggle('paid', paid[name]);
           }
         });
+        paintCollect();
         if (isHost) renderSettleInlineMembers(data);
 
         // 参加者の追加/削除/名前変更を即座に精算表・幹事セレクタへ反映する（リロード不要）。
@@ -5213,6 +5359,9 @@ body.gourmet-open #gFrame {
         // confirmedDate は dates 配列のインデックス。単体お知らせ用に eventDate(YYYY-MM-DD) を優先。
         const ci = data.confirmedDate;
         const resolved = (ci != null && Array.isArray(data.dates) && data.dates[ci]) ? data.dates[ci] : '';
+        // 確定日は「2027-01-23 18:30」の形で入っているので、読む形に直して出す
+        const rm = /^(\d{4})-(\d{2})-(\d{2})(?: (.+))?$/.exec(resolved);
+        const resolvedText = rm ? `${+rm[2]}月${+rm[3]}日(${WEEKS[new Date(+rm[1], +rm[2]-1, +rm[3]).getDay()]})${rm[4] ? ' ' + rm[4] : ''}` : resolved;
         const ev = String(data.eventDate || '').trim();
         let evDisp = ev;
         const md = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ev);
@@ -5221,7 +5370,10 @@ body.gourmet-open #gFrame {
           const w = ['日','月','火','水','木','金','土'][d.getDay()];
           evDisp = `${+md[2]}月${+md[3]}日(${w})`;
         }
-        dt.textContent = evDisp || resolved || '未確定';
+        dt.textContent = evDisp || resolvedText || '未確定';
+        paintCountdown(ev || resolved, (data.venue || {}).meetTime);
+        const box = document.getElementById('venueWrap');
+        if (box && !box.classList.contains('rise')) box.classList.add('rise');
       }
       // 開催日が決まっていれば「Googleカレンダーに追加」を表示
       const annCalBtn = document.getElementById('announceCalendarBtn');
@@ -5619,6 +5771,263 @@ body.gourmet-open #gFrame {
     });
   }
 
+  // ── 動き ──
+  // 画面は onSnapshot のたびに作り直されるので、前回の中身を覚えておき、変わった所だけを動かす。
+  const calmMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {} };
+  function playOnce(el, cls, ms = 1000) {
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth; // 同じ動きを続けて出し直すため
+    el.classList.add(cls);
+    clearTimeout(el['_t_' + cls]);
+    el['_t_' + cls] = setTimeout(() => el.classList.remove(cls), ms);
+  }
+  // 数字を前の値から今の値まで数え上げる
+  function rollNumber(el, from, to, fmt = String, ms = 600) {
+    if (!el) return;
+    cancelAnimationFrame(el._roll);
+    if (from === to || calmMotion()) { el.textContent = fmt(to); return; }
+    const start = performance.now();
+    const step = now => {
+      const k = Math.min(1, (now - start) / ms), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(Math.round(from + (to - from) * e));
+      if (k < 1) el._roll = requestAnimationFrame(step);
+    };
+    el.textContent = fmt(from);
+    el._roll = requestAnimationFrame(step);
+  }
+
+  // 開催日までの残り。当日は集合時刻までの残り時間。過ぎた日は空
+  function countdownParts(dateStr, meetTime, now) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dateStr || ''));
+    if (!m) return null;
+    const day = new Date(+m[1], +m[2] - 1, +m[3]);
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const days = Math.round((day - today) / 86400000);
+    if (days < 0) return null;
+    if (days === 1) return { pre: '明日', n: null, post: '' };
+    if (days > 1) return { pre: 'あと', n: days, post: '日' };
+    const t = /(\d{1,2})[:：](\d{2})/.exec(String(meetTime || ''));
+    const left = t ? Math.ceil((new Date(+m[1], +m[2] - 1, +m[3], +t[1], +t[2]) - now) / 60000) : 0;
+    if (left <= 0) return { pre: '今日', n: null, post: '' };
+    if (left < 60) return { pre: '集合まで', n: left, post: '分' };
+    return { pre: '集合まで', n: Math.floor(left / 60), post: left % 60 ? `時間${left % 60}分` : '時間' };
+  }
+
+  // 日付ごとの集まり具合。まだ送っていない自分の選択も足して見せる
+  // votesList: 1人ずつの回答。pending: 選びかけの回答（{ 日付の番号: 'o' }）
+  function tallyCounts(dateCount, votesList, pending) {
+    const answered = votesList.filter(v => !isPresetEntry(v, dateCount));
+    const mine = pending.filter(v => Object.keys(v).length);
+    const all = [...answered, ...mine];
+    return Array.from({ length: dateCount }, (_, i) => ({
+      o: all.filter(v => v[i] === 'o').length,
+      t: all.filter(v => v[i] === 't').length,
+      n: all.length,
+    }));
+  }
+
+  let _tally = {};          // 日付 → 前回の { o, t, n }
+  let _seenVotes = null;    // 名前 → 前回の回答（null = まだ1度も描いていない）
+  let _seenConfirmed;       // 前回の確定日（undefined = まだ1度も描いていない）
+  let _ownAnswer = null;    // 自分がいま送った名前（届いた知らせを自分には出さない）
+  let _tableNow = null;     // いま表に出ている { wrap, dates, entries }
+
+  function paintTally(stagger) {
+    if (!_tableNow || !_tableNow.wrap.isConnected) return;
+    const { wrap, dates, entries } = _tableNow;
+    const picked = (sel, idxKey) => {
+      const v = {};
+      wrap.querySelectorAll(sel).forEach(b => { v[b.dataset[idxKey]] = b.dataset.key; });
+      return v;
+    };
+    const pending = [picked('.vote-btn[data-new-idx].selected', 'newIdx')];
+    const saved = [];
+    entries.forEach(([name, votes]) => {
+      const q = CSS.escape(name);
+      const editing = wrap.querySelector(`.edit-btn[data-name="${q}"].editing`);
+      if (editing || isPresetEntry(votes, dates.length)) pending.push(picked(`.vote-btn[data-name="${q}"].selected`, 'idx'));
+      else saved.push(votes);
+    });
+    tallyCounts(dates.length, saved, pending).forEach((c, i) => {
+      const box = wrap.querySelector(`.tally[data-i="${i}"]`);
+      if (!box) return;
+      const n = Math.max(1, c.n), was = _tally[dates[i]] || { o: 0, t: 0, n: 1 };
+      const o = box.querySelector('.ty-o'), t = box.querySelector('.ty-t'), num = box.querySelector('.tally-n');
+      if (!box.dataset.on) { // 作り直した直後は前回の長さから始める
+        box.dataset.on = '1';
+        o.style.transform = `scaleX(${was.o / Math.max(1, was.n)})`;
+        t.style.transform = `scaleX(${(was.o + was.t) / Math.max(1, was.n)})`;
+        void o.offsetWidth;
+      }
+      box.style.setProperty('--d', (stagger ? i * 45 : 0) + 'ms');
+      o.style.transform = `scaleX(${c.o / n})`;
+      t.style.transform = `scaleX(${(c.o + c.t) / n})`;
+      rollNumber(num, was.o, c.o, v => v + '人', 450);
+      _tally[dates[i]] = c;
+    });
+  }
+
+  // 送った直後は続けて何度か描き直される。動きの途中で作り直されても続きから見えるよう、始めた時刻で持つ
+  const _moving = new Map(); // 種類と名前 → 始めた時刻（描き直しで消えた部品にも付け直す）
+  function movingAge(key, ms) {
+    const at = _moving.get(key);
+    if (at === undefined) return -1;
+    const age = performance.now() - at;
+    if (age < ms) return age;
+    _moving.delete(key);
+    return -1;
+  }
+
+  // 表を描き直した直後に呼ぶ。前回と比べて、届いた回答・変わった回答・決まった日だけを動かす
+  function animateTable(wrap, dates, entries, confirmedDate) {
+    _tableNow = { wrap, dates, entries };
+    const first = _seenVotes === null, t0 = performance.now();
+    paintTally(first);
+    const tw = wrap.querySelector('.table-wrap');
+    const edge = () => tw.classList.toggle('more-right', tw.scrollLeft + tw.clientWidth < tw.scrollWidth - 6);
+    tw.addEventListener('scroll', edge, { passive: true });
+    edge();
+
+    const now = {}, others = [];
+    entries.forEach(([name, votes]) => {
+      const v = {};
+      dates.forEach((d, i) => { v[d] = votes[i] || ''; });
+      now[name] = v;
+      if (first) return;
+      const was = _seenVotes[name];
+      if (Object.values(v).some(Boolean) && (!was || !Object.values(was).some(Boolean))) {
+        _moving.set('col:' + name, t0);
+        if (name === _ownAnswer) { _moving.set('own', t0); _moving.own = name; _ownAnswer = null; } else others.push(name);
+      } else if (was) dates.forEach(d => { if (was[d] !== undefined && was[d] !== v[d]) _moving.set(`cell:${name}|${d}`, t0); });
+    });
+    _seenVotes = now;
+    if (_seenConfirmed !== undefined && confirmedDate !== null && confirmedDate !== _seenConfirmed) { _moving.set('confirmed', t0); buzz(18); }
+    _seenConfirmed = confirmedDate;
+
+    if (_moving.size) {
+      entries.forEach(([name]) => {
+        const q = CSS.escape(name), age = movingAge('col:' + name, 1800), cells = wrap.querySelectorAll(`td[data-col="${q}"]`);
+        if (age >= 0) [wrap.querySelector(`th[data-col="${q}"]`), ...cells].forEach(c => { c.style.setProperty('--d', -age + 'ms'); playOnce(c, 'just-in', 1900 - age); });
+        dates.forEach((d, i) => {
+          const a = age >= 0 ? age - 120 - i * 55 : movingAge(`cell:${name}|${d}`, 600);
+          const mark = cells[i] && cells[i].querySelector('.vote-display');
+          if (!mark || (age < 0 && a < 0)) return;
+          mark.style.setProperty('--d', -a + 'ms');
+          playOnce(mark, 'pop', 1200);
+        });
+      });
+      const c = movingAge('confirmed', 1400), row = c >= 0 && confirmedDate !== null && wrap.querySelectorAll('tbody tr')[confirmedDate];
+      if (row) {
+        row.style.setProperty('--stamp', -c + 'ms');
+        [...row.children].forEach((td, i) => td.style.setProperty('--d', 180 + i * 55 - c + 'ms'));
+        playOnce(row, 'just-confirmed', 1500 - c);
+      }
+      if (movingAge('own', 900) >= 0) { // 自分の列がどこに入ったかを見せる
+        const th = wrap.querySelector(`th[data-col="${CSS.escape(_moving.own)}"]`), dateCol = wrap.querySelector('th.date-col');
+        if (th) tw.scrollTo({ left: th.offsetLeft - dateCol.offsetWidth - 12, behavior: calmMotion() ? 'auto' : 'smooth' });
+      }
+    }
+    if (others.length && !_toastSticky) showToast(others.length === 1 ? `${others[0]} さんが回答しました` : `${others.length}人が回答しました`);
+  }
+
+  // ◯△✕を押したとき。印の付け外しは attachVoteHandlers が済ませた後に届く
+  document.addEventListener('click', e => {
+    const one = e.target.closest && e.target.closest('.vote-btn');
+    const bulk = e.target.closest && e.target.closest('.bulk-vote-btn[data-bulk]');
+    if (!one && !bulk) return;
+    if (one && one.closest('td.locked')) return;
+    const picked = one ? [one] : bulkTargetButtons(document.getElementById('tableWrap'), bulk.dataset.bulkName);
+    picked.filter(b => b.classList.contains('selected')).forEach((b, i) => {
+      b.style.setProperty('--d', i * 45 + 'ms');
+      playOnce(b, 'pop', 600 + i * 45);
+    });
+    buzz(8);
+    paintTally(!!bulk);
+  });
+
+  // 幹事の下のナビ：緑の印が行き先まで滑る
+  function moveNavPill() {
+    const nav = document.getElementById('hostNav'), inner = nav && nav.querySelector('.hostnav-inner');
+    if (!inner) return;
+    let pill = inner.querySelector('.hn-pill');
+    if (!pill) { pill = document.createElement('span'); pill.className = 'hn-pill'; inner.prepend(pill); }
+    const on = inner.querySelector('.hostnav-btn.active');
+    if (!on || !on.offsetWidth) { pill.classList.remove('on', 'move'); nav.classList.remove('has-pill'); return; }
+    pill.style.width = on.offsetWidth + 'px';
+    pill.style.transform = `translateX(${on.offsetLeft}px)`;
+    nav.classList.add('has-pill');
+    if (!pill.classList.contains('on')) { pill.classList.add('on'); void pill.offsetWidth; }
+    requestAnimationFrame(() => pill.classList.add('move'));
+  }
+  window.addEventListener('resize', () => { document.querySelector('.hn-pill')?.classList.remove('move'); moveNavPill(); });
+
+  // 「参加者に表示中」は、下へ読み進めている間は引っ込め、少し戻ると出す
+  let _lastScrollY = 0;
+  window.addEventListener('scroll', () => {
+    const y = Math.max(0, scrollY), d = y - _lastScrollY;
+    if (Math.abs(d) < 6) return;
+    document.getElementById('publishBar')?.classList.toggle('away', d > 0 && y > 40);
+    _lastScrollY = y;
+  }, { passive: true });
+
+  // お知らせ：開催日までの残り
+  let _countShown = null;
+  function paintCountdown(dateStr, meetTime) {
+    const row = document.getElementById('announceDateRow');
+    if (!row) return;
+    let chip = row.querySelector('.count-chip');
+    const p = countdownParts(dateStr, meetTime, new Date());
+    if (!p) { if (chip) chip.remove(); _countShown = null; return; }
+    if (!chip) { chip = document.createElement('span'); chip.className = 'count-chip'; row.appendChild(chip); }
+    const key = JSON.stringify(p);
+    if (key !== _countShown || !chip.childNodes.length) {
+      const from = _countShown === null && p.n > 1 ? Math.max(0, p.n - 12) : p.n;
+      _countShown = key;
+      chip.innerHTML = `<span>${p.pre}</span>${p.n === null ? '' : '<b></b>'}${p.post ? `<span>${p.post}</span>` : ''}`;
+      if (p.n !== null) rollNumber(chip.querySelector('b'), from, p.n, String, 700);
+    }
+    paintCountdown.args = [dateStr, meetTime];
+  }
+  setInterval(() => { if (paintCountdown.args && document.querySelector('.count-chip')?.offsetParent) paintCountdown(...paintCountdown.args); }, 20000);
+
+  // 精算：集まった金額。幹事は集金する側なので数えない
+  let _collected = null;
+  function paintCollect() {
+    const result = document.getElementById('settleResult'), checks = [...result.querySelectorAll('.paid-check')];
+    let box = result.querySelector('.collect');
+    if (!checks.length) { if (box) box.remove(); return; }
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'collect';
+      box.innerHTML = '<div class="collect-head"><span><b></b> <i style="font-style:normal"></i></span><span></span></div><div class="collect-bar"><i></i></div>';
+      result.querySelector('.settle-table-wrap').before(box);
+    }
+    const yen = cb => parseInt((result.querySelector(`#ptotal-${cb.dataset.ri}`)?.textContent || '').replace(/[^\d]/g, '')) || 0;
+    const all = checks.reduce((s, c) => s + yen(c), 0), got = checks.filter(c => c.checked).reduce((s, c) => s + yen(c), 0);
+    const n = checks.filter(c => c.checked).length, done = n === checks.length;
+    const was = _collected || { got: 0, n: 0, done };
+    const bar = box.querySelector('.collect-bar i');
+    if (!box.dataset.on) { box.dataset.on = '1'; bar.style.transform = `scaleX(${all ? was.got / all : 0})`; void bar.offsetWidth; }
+    bar.style.transform = `scaleX(${all ? Math.min(1, got / all) : n / checks.length})`;
+    rollNumber(box.querySelector('b'), was.got, got, v => '¥' + v.toLocaleString(), 700);
+    box.querySelector('.collect-head i').textContent = all ? `/ ¥${all.toLocaleString()}` : '';
+    box.querySelector('.collect-head > span:last-child').textContent = done ? '全員支払い済み' : `${n} / ${checks.length}人`;
+    box.classList.toggle('done', done);
+    if (_collected && !was.done && done && !calmMotion()) launchConfetti();
+    _collected = { got, n, done };
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest && e.target.closest('.copy-num');
+    if (!b) return;
+    try {
+      await navigator.clipboard.writeText(b.dataset.copy);
+      b.classList.add('ok'); b.textContent = 'コピーしました'; buzz(8);
+      setTimeout(() => { b.classList.remove('ok'); b.textContent = 'コピー'; }, 1800);
+    } catch (_) { showToast('コピーできませんでした。番号を長押ししてください'); }
+  });
+
   // ── テーブル描画（関数分割）─────────────────
 
   function calcCounts(dates, entries) {
@@ -5680,7 +6089,8 @@ body.gourmet-open #gFrame {
       const [datePart, timePart] = d.split(' ');
       const dt = new Date(datePart + 'T00:00:00');
       const day = dt.getDay();
-      const dateLabel = `${dt.getMonth()+1}/${dt.getDate()}(${WEEKS[day]})` + (timePart ? ` ${timePart}` : '');
+      const dateLabel = `<span class="dc-d">${dt.getMonth()+1}/${dt.getDate()}</span><span class="dc-w${day === 6 ? ' dc-sat' : day === 0 ? ' dc-sun' : ''}">(${WEEKS[day]})</span>` + (timePart ? `<span class="dc-t">${timePart}</span>` : '')
+        + `<span class="tally" data-i="${i}"><span class="tally-bar"><i class="ty-t"></i><i class="ty-o"></i></span><span class="tally-n"></span></span>`;
       const isBest = counts[i] === maxCount && maxCount > 0;
       const isConfirmed = confirmedDate === i;
       const cells = entries.map(([name, votes]) => {
@@ -6254,10 +6664,12 @@ body.gourmet-open #gFrame {
       list.innerHTML = '<div class="wl-empty">' + themeArtHtml('empty-tools') + 'まだ立替がありません。「＋ 立替を追加」から記録してください。</div>';
       return;
     }
+    const known = renderWalicaExpenses.known; // 前回出ていた立替。新しいものだけ下から入れる
+    renderWalicaExpenses.known = new Set(expenses.map(e => e.id));
     list.innerHTML = expenses.map(e => {
       const shares = (e.sharedWith || []).filter(Boolean);
       const per = shares.length ? Math.floor((Math.round(e.amount) || 0) / shares.length) : 0;
-      return `<div class="wl-expense">
+      return `<div class="wl-expense${known && !known.has(e.id) ? ' just-added' : ''}">
         <div class="wl-main">
           <div class="wl-head">
             <div class="wl-title">${escHtml(e.title || '(無題)')}</div>
@@ -8460,6 +8872,7 @@ body.gourmet-open #gFrame {
       if (tw) tw.scrollLeft = 0;
       wrap.querySelector('#newName')?.focus({ preventScroll: true });
     });
+    animateTable(wrap, dates, allEntries, confirmedDate);
     const keepDraft = () => saveAnswerDraft(wrap, dates);
     wrap.querySelectorAll('#newName, #newNote').forEach(el => el.addEventListener('input', keepDraft));
     wrap.querySelectorAll('.vote-btn[data-new-idx], .bulk-vote-btn:not([data-bulk-name])').forEach(el => el.addEventListener('click', keepDraft));
@@ -8521,6 +8934,7 @@ body.gourmet-open #gFrame {
           return;
         }
         btn.disabled = true; // 二重押下防止（再描画で「登録済み」に切り替わる）
+        _ownAnswer = name;
         const updates = {};
         dates.forEach((_, i) => {
           const sel = wrap.querySelector(`.vote-btn[data-name="${CSS.escape(name)}"][data-idx="${i}"].selected`);
@@ -8531,6 +8945,7 @@ body.gourmet-open #gFrame {
           showToast(`${name} さんの回答を登録しました`, { art: true });
           if (rerenderCurrentEvent) rerenderCurrentEvent(); // 念のため最新データで即再描画（列がブランクにならないように）
         } catch (e) {
+          _ownAnswer = null;
           btn.disabled = false; // 失敗時はボタンを復帰させ、選択済みの回答から再登録できるようにする
           showToast(sendErrorText(e, '登録に失敗しました'));
           console.error(e);
@@ -8582,6 +8997,7 @@ body.gourmet-open #gFrame {
         // updateDoc（楽観的更新）で即座に列へ反映。participantOrder にも追加して並び順を確定
         // （runTransaction だとサーバ往復まで反映されず、リロードまで列がブランクになるため）。
         const newOrder = [...((latestEventData && latestEventData.participantOrder) || []), rawName];
+        _ownAnswer = presetName !== null ? presetName : rawName;
         try {
           await updateDoc(doc(db, 'events', eventId), presetName !== null
             ? { [`participants.${presetName}`]: { ...existingP[presetName], ...votes, _joinedAt: existingP[presetName]._joinedAt || votes._joinedAt } }
@@ -8591,7 +9007,7 @@ body.gourmet-open #gFrame {
           showToast(`${rawName} さんの回答を登録しました`, { art: true });
           if (rerenderCurrentEvent) rerenderCurrentEvent(); // 念のため最新データで即再描画
         } catch (e) {
-          resetNewEntry = false; // 失敗時は入力を維持
+          resetNewEntry = false; _ownAnswer = null; // 失敗時は入力を維持
           showToast(sendErrorText(e, '登録に失敗しました')); console.error(e);
         }
       });
@@ -9166,7 +9582,7 @@ body.gourmet-open #gFrame {
           <div style="background:#f5f5f5;border:1px solid var(--border);border-radius:8px;padding:12px 16px;font-size:0.9rem;display:flex;gap:24px;flex-wrap:wrap;">
             ${bankInfo.name ? `<div><span style="color:var(--text-muted);font-size:0.78rem;">銀行名</span><div style="font-weight:600;margin-top:2px;">${escHtml(bankInfo.name)}</div></div>` : ''}
             ${(bankInfo.branchCode || bankInfo.branch) ? `<div><span style="color:var(--text-muted);font-size:0.78rem;">支店</span><div style="font-weight:600;margin-top:2px;">${bankInfo.branchCode ? `<span class="num-text">${escHtml(bankInfo.branchCode)}</span> ` : ''}${escHtml(bankInfo.branch || '')}</div></div>` : ''}
-            ${bankInfo.account ? `<div><span style="color:var(--text-muted);font-size:0.78rem;">口座番号</span><div style="font-weight:600;margin-top:2px;"><span class="num-text">${escHtml(bankInfo.account)}</span></div></div>` : ''}
+            ${bankInfo.account ? `<div><span style="color:var(--text-muted);font-size:0.78rem;">口座番号</span><div style="font-weight:600;margin-top:2px;"><span class="num-text">${escHtml(bankInfo.account)}</span><button type="button" class="copy-num" data-copy="${escHtml(bankInfo.account)}" aria-label="口座番号をコピー">コピー</button></div></div>` : ''}
           </div>`;
         }
       } else {
@@ -9558,6 +9974,7 @@ body.gourmet-open #gFrame {
       if (banner) updateSettleBanner(banner, currentCollected - curTotal, curTotal, currentCollected);
     }
     updateDiffs();
+    paintCollect();
 
     const tableWrap = result.querySelector('.settle-table-wrap');
     if (tableWrap) tableWrap.classList.toggle('scrolls', tableWrap.scrollWidth > tableWrap.clientWidth + 1);
@@ -9569,6 +9986,8 @@ body.gourmet-open #gFrame {
         const want = cb.checked;
         const row = result.querySelector(`#row-${cb.dataset.ri}`);
         if (row) row.classList.toggle('paid', want);
+        paintCollect();
+        buzz(8);
         try {
           await runTransaction(db, async (tx) => {
             const ref = doc(db, 'events', eventId);
@@ -9580,6 +9999,7 @@ body.gourmet-open #gFrame {
         } catch (e) {
           if (row) row.classList.toggle('paid', !want); // 失敗時はUIを戻す
           cb.checked = !want;
+          paintCollect();
           showToast(sendErrorText(e, '更新に失敗しました')); console.error(e);
         }
       });
