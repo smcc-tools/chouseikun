@@ -55,7 +55,7 @@ jobs:
       - name: Slim pages
         run: |
           npm install --no-save --no-package-lock --ignore-scripts esbuild@0.25.12
-          node scripts/slim.cjs _site/test/index.html
+          node scripts/slim.cjs _site/index.html _site/test/index.html
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

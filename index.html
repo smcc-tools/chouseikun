@@ -22,7 +22,15 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- 字体は届いてから差し替える（届くまで画面を真っ白で待たせない） -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <!-- 本体の処理はページの末尾にあるので、使う部品は先に取り始める。版は末尾の import と必ずそろえる -->
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.8.1/firebase-functions.js">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.8.1/firebase-messaging.js">
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="調整くん">
@@ -35,13 +43,10 @@
       このファイルの内容で丸ごと置き換える。
       （または <link rel="stylesheet" href="olive-lounge.css"> を読み込み、
         既存の style ブロックは削除する）
-   ② フォントは下の @import で自動読込されます。
-      preconnect を使いたい場合は <head> に↓を足してもOK：
+   ② フォントは <head> で読み込みます：
       <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
    ※ クラス名・id・JSの挙動は元のまま。見た目だけを刷新します。
    ============================================================ */
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap');
 
 :root {
   /* —— ブランド（オリーブ） —— */
@@ -10114,6 +10119,20 @@ tr.just-confirmed td::after { content: ''; position: absolute; inset: 0; pointer
 <script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(e => console.error('SW error:', e));
+    // 手元の控えで先に開き、裏で新しい版が見つかったら入れ替える。
+    // 触り始めた後・ログインや作成の途中では入れ替えない（次に開いたとき新しくなる）
+    let busy = /[?&]hostcode=/.test(location.search);
+    try { busy = busy || Object.keys(sessionStorage).some(k => /pending/i.test(k)); } catch (_) {}
+    ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(t =>
+      addEventListener(t, () => { busy = true; }, { capture: true, passive: true, once: true }));
+    navigator.serviceWorker.addEventListener('message', e => {
+      if (!e.data || e.data.type !== 'new-version' || busy || performance.now() > 8000) return;
+      try {
+        if (Date.now() - Number(sessionStorage.getItem('chouseikun_swapped') || 0) < 60000) return; // 続けて入れ替えない
+        sessionStorage.setItem('chouseikun_swapped', String(Date.now()));
+      } catch (_) { return; }
+      location.reload();
+    });
   }
 </script>
 </body>
