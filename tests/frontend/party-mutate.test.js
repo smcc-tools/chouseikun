@@ -176,7 +176,7 @@ test('確定は他の次会に及ばない', async () => {
 function loadAddParty(env, extraGlobals = {}) {
   return loadFunctions(
     ['addSeatingParty', 'getParties', 'clampActiveIdx', 'randomId', 'activeParty'],
-    { ...env.globals, seatingActiveParty: 0, showToast: () => {}, latestEventData: env.store.data, ...extraGlobals },
+    { ...env.globals, _newPartyId: null, seatingActiveParty: 0, showToast: () => {}, latestEventData: env.store.data, ...extraGlobals },
   );
 }
 

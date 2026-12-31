@@ -861,6 +861,7 @@ input[type="text"]:focus, input[type="date"]:focus, input[type="time"]:focus, in
   pointer-events: none; box-shadow: 0 10px 30px rgba(var(--press-rgb,43,66,40),0.3);
   max-width: calc(100vw - 32px); text-align: center; line-height: 1.5;
 }
+.is-sending { opacity: 0.6; }
 .toast.show { transform: translateX(-50%) translateY(0); }
 
 /* ── テーブル：入力列 ── */
@@ -2020,7 +2021,7 @@ body.gourmet-open #gFrame {
     <div style="display:flex;align-items:center;gap:8px;">
       
       <h2 id="viewTitle" style="margin:0;font-size:inherit;font-weight:inherit;color:inherit;">出欠を回答する</h2>
-      <button id="editTitleBtn" class="host-only" style="display:none;background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:0.75rem;color:var(--text-muted);cursor:pointer;">編集</button>
+      <button id="editTitleBtn" class="host-only" style="display:none;background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:0.75rem;color:var(--text-muted);cursor:pointer;white-space:nowrap;flex-shrink:0;">編集</button>
     </div>
     <div id="hostBadge" style="display:none;background:var(--host-badge, #C0705A);color:white;font-size:0.72rem;font-weight:700;padding:3px 10px;border-radius:4px;letter-spacing:0.04em;">HOST</div>
   </div>
@@ -2061,7 +2062,7 @@ body.gourmet-open #gFrame {
     <div class="legend-item"><span class="vmark vmark-x" style="color:var(--vote-no, #C0705A);font-size:1rem;">✕</span> 参加できない（0pt）</div>
     <div class="legend-item"><span style="color:var(--gold);">★</span> 最高得点日</div>
     <div class="legend-item host-only" style="display:none;margin-top:4px;width:100%;background:var(--brand-tint, #f4f8e8);border:1px solid var(--green-mid);border-radius:6px;padding:6px 10px;font-size:0.8rem;color:var(--green);">
-      日付の横の <b>確定</b> ボタンを押すと開催日を確定できます
+      <span>日付の横の <b>確定</b> を押すと、開催日が決まります</span>
     </div>
   </div>
 
@@ -2250,7 +2251,7 @@ body.gourmet-open #gFrame {
   <div class="card-title" style="justify-content:space-between;">
     <div style="display:flex;align-items:center;gap:8px;">
       <h2 id="walicaTitle" style="margin:0;font-size:inherit;font-weight:inherit;color:inherit;">立替・割り勘</h2>
-      <button id="walicaEditTitleBtn" class="walica-host" style="display:none;background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:0.75rem;color:var(--text-muted);cursor:pointer;">編集</button>
+      <button id="walicaEditTitleBtn" class="walica-host" style="display:none;background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:0.75rem;color:var(--text-muted);cursor:pointer;white-space:nowrap;flex-shrink:0;">編集</button>
     </div>
   </div>
 
@@ -2301,7 +2302,7 @@ body.gourmet-open #gFrame {
   <div class="card-title" style="justify-content:space-between;">
     <div style="display:flex;align-items:center;gap:8px;">
       <h2 id="seatingTitle" style="margin:0;font-size:inherit;font-weight:inherit;color:inherit;">座席決め</h2>
-      <button id="seatingEditTitleBtn" class="seating-host" style="display:none;background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:0.75rem;color:var(--text-muted);cursor:pointer;">編集</button>
+      <button id="seatingEditTitleBtn" class="seating-host" style="display:none;background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:0.75rem;color:var(--text-muted);cursor:pointer;white-space:nowrap;flex-shrink:0;">編集</button>
     </div>
   </div>
 
@@ -2536,7 +2537,7 @@ body.gourmet-open #gFrame {
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
-  import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, getDocs, deleteDoc, runTransaction, deleteField, query, where, getCountFromServer, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
+  import { getFirestore, doc, setDoc as rawSetDoc, getDoc, updateDoc as rawUpdateDoc, onSnapshot, collection, getDocs, deleteDoc as rawDeleteDoc, runTransaction as rawRunTransaction, deleteField, query, where, getCountFromServer, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, signInAnonymously, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updateProfile } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
   import { getMessaging, getToken, onMessage, isSupported as isMessagingSupported } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-messaging.js";
   import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-functions.js";
@@ -2616,7 +2617,7 @@ body.gourmet-open #gFrame {
     const snap = await getDoc(ref);
     const tokens = (snap.exists() && Array.isArray(snap.data().tokens)) ? snap.data().tokens : [];
     if (!tokens.includes(token)) tokens.push(token);
-    await setDoc(ref, { tokens }, { merge: true });
+    await rawSetDoc(ref, { tokens }, { merge: true });
     return token;
   }
 
@@ -2632,8 +2633,10 @@ body.gourmet-open #gFrame {
   // ── ユーティリティ ──────────────────────────
 
   let _toastTimer = null;
+  let _toastSticky = false; // 「送信中…」を出したままにしているか
   function showToast(msg, opts) {
     const t = document.getElementById('toast');
+    _toastSticky = !!(opts && opts.sticky);
     t.textContent = msg;
     // ちいかわのイベントでは CSS が data-art の番号のキャラ（12体）を出す。他のテーマでは何も起きない
     if (opts && opts.art) t.dataset.art = String(Math.floor(Math.random() * 12));
@@ -2641,8 +2644,99 @@ body.gourmet-open #gFrame {
     t.classList.add('show');
     // 長文（コピー失敗時の操作案内など）が読み切れないよう、文字数に応じて表示時間を延ばす
     if (_toastTimer) clearTimeout(_toastTimer);
+    if (_toastSticky) return; // 終わったときに hideStickyToast か次の知らせで消える
     const dur = Math.min(8000, Math.max(2500, msg.length * 90));
     _toastTimer = setTimeout(() => t.classList.remove('show'), dur);
+  }
+  function hideStickyToast() {
+    if (!_toastSticky) return;
+    _toastSticky = false;
+    document.getElementById('toast').classList.remove('show');
+  }
+
+  // ── 送信（書き込み）の共通の見張り ──
+  // Firestore の書き込みは、電波が弱いと成功も失敗もせず待ち続ける。そのままだと画面には何も出ず、
+  // 押した人は「送れたのか」が分からない。イベントへの書き込みはすべて下の setDoc / updateDoc /
+  // runTransaction を通し、(1)少し待たせたら「送信中…」を出す (2)終わるまで同じボタンを二度押せない
+  // (3)20秒で区切って知らせる、を1か所で効かせる。
+  // 利用者が押したものではない裏の書き込み（一覧の索引・保存期限の延長・通知トークン）は raw〜 を使う。
+  const SEND_TIMEOUT_MS = 20000;
+  const SEND_NOTICE_MS = 500;
+  let _pressed = null;      // 直前に押された部品（どの書き込みがどのボタンのものかを結びつける）
+  let _sendingCount = 0;
+  document.addEventListener('click', e => {
+    const el = e.target.closest && e.target.closest('button, input[type="checkbox"]');
+    if (!el) return;
+    if (el.dataset.sending) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    _pressed = el;
+    setTimeout(() => { if (_pressed === el) _pressed = null; }, 300); // confirm/prompt で止まっている間は進まない
+  }, true);
+
+  // queued=true：電波が戻れば自動で送られる書き込み（setDoc/updateDoc）
+  function trackSend(sending, queued) {
+    const el = _pressed;
+    const label = el && el.matches('.btn-primary, .register-btn') && !el.children.length ? el.textContent : null;
+    if (el) el.dataset.sending = '1';
+    _sendingCount++;
+    const notice = setTimeout(() => {
+      showToast('送信中…', { sticky: true });
+      if (!el) return;
+      el.classList.add('is-sending');
+      if (label !== null && el.textContent === label) el.textContent = '送信中…';
+    }, SEND_NOTICE_MS);
+    let ended = false, timedOut = false;
+    const end = () => {
+      if (ended) return;
+      ended = true;
+      clearTimeout(notice);
+      _sendingCount--;
+      if (el) {
+        delete el.dataset.sending;
+        el.classList.remove('is-sending');
+        if (label !== null && el.textContent === '送信中…') el.textContent = label;
+      }
+      if (_sendingCount === 0) hideStickyToast();
+    };
+    return new Promise((resolve, reject) => {
+      const limit = setTimeout(() => {
+        timedOut = true;
+        end();
+        const err = new Error('send timeout');
+        err.code = queued ? 'send-timeout-queued' : 'send-timeout';
+        reject(err);
+      }, SEND_TIMEOUT_MS);
+      sending.then(v => {
+        clearTimeout(limit); end();
+        if (timedOut) showToast('電波が戻り、送信できました');
+        resolve(v);
+      }, err => {
+        clearTimeout(limit); end();
+        if (timedOut && queued) showToast('送信できませんでした。もう一度お試しください');
+        reject(err);
+      });
+    });
+  }
+  const setDoc = (...a) => trackSend(rawSetDoc(...a), true);
+  const updateDoc = (...a) => trackSend(rawUpdateDoc(...a), true);
+  const deleteDoc = (...a) => trackSend(rawDeleteDoc(...a), true);
+  const runTransaction = (...a) => trackSend(rawRunTransaction(...a), false);
+
+  // 失敗の知らせ：何が起きたか＋どうすればよいか
+  function sendErrorText(err, base) {
+    const code = String((err && err.code) || '').replace(/^firestore\//, '');
+    if (code === 'send-timeout-queued') return 'まだ送れていません。この画面を閉じずに、電波のよい所へ移動してください。つながると自動で送ります';
+    if (code === 'send-timeout') return '返事がなく、送れたか確かめられません。電波のよい所で、もう一度お試しください';
+    if (code === 'unavailable' || code === 'deadline-exceeded') return '通信できませんでした。電波のよい所で、もう一度お試しください';
+    if (code === 'permission-denied') return base + '。ページを読み直して、もう一度お試しください';
+    return base + '。もう一度お試しください';
+  }
+
+  // 読み込みにも同じ上限を付ける（一覧の「読み込み中…」が終わらなくなるのを防ぐ）
+  function withReadLimit(reading) {
+    return new Promise((resolve, reject) => {
+      const limit = setTimeout(() => reject(new Error('read timeout')), SEND_TIMEOUT_MS);
+      reading.then(v => { clearTimeout(limit); resolve(v); }, e => { clearTimeout(limit); reject(e); });
+    });
   }
 
   // リロードを挟む操作（ログアウト等）のトーストを、再読込後に1回だけ表示する
@@ -2719,6 +2813,40 @@ body.gourmet-open #gFrame {
     console.error('unhandled rejection:', e.reason);
     showToast('通信に失敗しました。もう一度お試しください');
   });
+
+  // 日本語の変換を確定する Enter では、追加や保存をしない（Safari は isComposing が立たず 229 で来る）
+  function isEnterKey(e) { return e.key === 'Enter' && !e.isComposing && e.keyCode !== 229; }
+
+  // ── 打っている途中の欄を、描き直しで消さない（メンバー追加・卓の設定） ──
+  // 変換中と、離れたときに保存する欄（whileFocused）では描き直しを待ち、離れてから描く。
+  // それ以外は描き直した後に、文字とカーソルの位置を戻す。
+  let _composingIn = null;
+  document.addEventListener('compositionstart', e => { _composingIn = e.target; });
+  document.addEventListener('compositionend', () => { _composingIn = null; });
+  function holdWhileTyping(box, whileFocused) {
+    const act = document.activeElement;
+    const composing = !!(_composingIn && box.contains(_composingIn));
+    if (!composing && !(whileFocused && act && box.contains(act) && act.matches(whileFocused))) return false;
+    if (!box.dataset.held) {
+      box.dataset.held = '1';
+      box.addEventListener(composing ? 'compositionend' : 'focusout', () => setTimeout(() => {
+        delete box.dataset.held;
+        if (rerenderCurrentEvent) rerenderCurrentEvent();
+      }, 300), { once: true });
+    }
+    return true;
+  }
+  function keepNewInput(box, selector) {
+    const el = box.querySelector(selector);
+    if (!el) return () => {};
+    const kept = { value: el.value, focused: document.activeElement === el, sel: [el.selectionStart, el.selectionEnd] };
+    return () => {
+      const now = box.querySelector(selector);
+      if (!now) return;
+      now.value = kept.value;
+      if (kept.focused) { now.focus({ preventScroll: true }); now.setSelectionRange(...kept.sel); }
+    };
+  }
 
   function debounce(fn, ms) {
     let timer;
@@ -3259,7 +3387,7 @@ body.gourmet-open #gFrame {
   document.querySelectorAll('.menu-cta[role="button"], .menu-tile[role="button"]').forEach(el => {
     el.addEventListener('keydown', (e) => {
       if (el.classList.contains('soon')) return;
-      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+      if (isEnterKey(e) || e.key === ' ' || e.key === 'Spacebar') {
         e.preventDefault();
         el.click();
       }
@@ -3409,7 +3537,7 @@ body.gourmet-open #gFrame {
     const patch = { name, host: isHostEvent, createdAt: Date.now(), updatedAt: serverTimestamp(), ttl_at: ttlTimestamp() };
     // サマリが分かっている時だけ索引に複製する（無い時は既存の値を残す）
     if (summary) Object.assign(patch, summary, { summaryAt: Date.now(), missing: false });
-    await setDoc(ref, patch, { merge: true });
+    await rawSetDoc(ref, patch, { merge: true });
     patchMyEventsCache(eventId, patch);
   }
 
@@ -3477,7 +3605,9 @@ body.gourmet-open #gFrame {
   }
 
   async function myEventsFullSync(uid) {
-    const snap = await getDocs(userEventsRef(uid));
+    const snap = await withReadLimit(getDocs(userEventsRef(uid)));
+    // 電波が無いと、エラーにならず「0件」が返る。それを「まだイベントがありません」と見せない
+    if (snap.metadata.fromCache && snap.empty) throw new Error('offline');
     const items = {};
     let watermark = 0;
     snap.docs.forEach(d => {
@@ -3494,10 +3624,10 @@ body.gourmet-open #gFrame {
   async function myEventsDeltaSync(uid, cache) {
     // 他端末での削除は差分クエリに現れないため、件数の一致で検知して全同期に切り替える。
     // 件数集計は最大1000件ごとに読み取り1回なので、全件取得よりはるかに安い。
-    const [countSnap, deltaSnap] = await Promise.all([
+    const [countSnap, deltaSnap] = await withReadLimit(Promise.all([
       getCountFromServer(userEventsRef(uid)),
       getDocs(query(userEventsRef(uid), where('updatedAt', '>', Timestamp.fromMillis(cache.watermark)))),
-    ]);
+    ]));
     const items = { ...cache.items };
     let watermark = cache.watermark;
     deltaSnap.docs.forEach(d => {
@@ -3608,7 +3738,7 @@ body.gourmet-open #gFrame {
           e.notFound = true;
           // 次回以降このイベントを読み直さないよう、索引にも「不存在」を記録する
           const miss = { missing: true, summaryAt: Date.now() };
-          await setDoc(myEventRef(e.eventId), { ...miss, updatedAt: serverTimestamp() }, { merge: true })
+          await rawSetDoc(myEventRef(e.eventId), { ...miss, updatedAt: serverTimestamp() }, { merge: true })
             .then(() => patchMyEventsCache(e.eventId, miss))
             .catch(err => console.warn('マイイベント索引の更新に失敗:', e.eventId, err));
           return;
@@ -3627,13 +3757,13 @@ body.gourmet-open #gFrame {
         let migrated = true;
         const legacyKeys = data.hostKeys || (data.hostKey ? [data.hostKey] : []);
         if (data.ownerUids === undefined && e.hostKey && legacyKeys.includes(e.hostKey)) {
-          try { await updateDoc(doc(db, 'events', e.eventId), { ownerUids: [currentUser.uid] }); }
+          try { await rawUpdateDoc(doc(db, 'events', e.eventId), { ownerUids: [currentUser.uid] }); }
           catch (err) { migrated = false; console.warn('旧イベントのホスト移行に失敗:', e.eventId, err); }
         }
         // サマリを索引に複製 → 次回からこのイベントは読まない
         const patch = { ...s, missing: false, summaryAt: Date.now() };
         if (e.hostKey) patch.hostKeyMigrated = migrated;
-        await setDoc(myEventRef(e.eventId), { ...patch, updatedAt: serverTimestamp() }, { merge: true })
+        await rawSetDoc(myEventRef(e.eventId), { ...patch, updatedAt: serverTimestamp() }, { merge: true })
           .then(() => patchMyEventsCache(e.eventId, patch))
           .catch(err => console.warn('マイイベント索引の更新に失敗:', e.eventId, err));
       } catch (err) {
@@ -3724,21 +3854,21 @@ body.gourmet-open #gFrame {
       btn.addEventListener('click', async () => {
         if (!confirm('この一覧から削除しますか？（イベント自体は削除されません）')) return;
         try { await removeMyEvent(btn.dataset.id); }
-        catch (e) { showToast('削除に失敗しました'); console.error(e); return; }
+        catch (e) { showToast(sendErrorText(e, '削除に失敗しました')); console.error(e); return; }
         renderMyEvents();
       });
     });
     list.querySelectorAll('.my-event-finish').forEach(btn => {
       btn.addEventListener('click', async () => {
         try { await setMyEventFinished(btn.dataset.id, true); }
-        catch (e) { showToast('変更に失敗しました'); console.error(e); return; }
+        catch (e) { showToast(sendErrorText(e, '変更に失敗しました')); console.error(e); return; }
         renderMyEvents();
       });
     });
     list.querySelectorAll('.my-event-unfinish').forEach(btn => {
       btn.addEventListener('click', async () => {
         try { await setMyEventFinished(btn.dataset.id, false); }
-        catch (e) { showToast('変更に失敗しました'); console.error(e); return; }
+        catch (e) { showToast(sendErrorText(e, '変更に失敗しました')); console.error(e); return; }
         renderMyEvents();
       });
     });
@@ -4041,7 +4171,7 @@ body.gourmet-open #gFrame {
       });
       // Enter で送信できるようにする（パスワード欄からの送信は自然な操作）
       ov.querySelectorAll('#authEmail, #authPw, #authPw2, #authName2').forEach(el =>
-        el.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); submit(); } }));
+        el.addEventListener('keydown', ev => { if (isEnterKey(ev)) { ev.preventDefault(); submit(); } }));
     };
     render();
     document.body.appendChild(ov);
@@ -4301,20 +4431,32 @@ body.gourmet-open #gFrame {
     const info = CREATE_BTN[actionId];
     const btn = info && document.getElementById(info.id);
     if (btn) { btn.textContent = '作成中...'; btn.disabled = true; }
+    let creating = null, openCreated = null;
     try {
       const evId = randomId(16);
       const docData = buildEventDoc(actionId, payload, { uid: currentUser.uid, now: Date.now(), rid: randomId });
-      await setDoc(doc(db, 'events', evId), docData);
-      // 遷移(unload)で書き込みが失われないよう完了を待つ。失敗しても遷移は続行（イベント自体は作成済み）
-      // サマリも一緒に書いておくと、一覧描画でこのイベントを読み直さずに済む
-      await addMyEvent(evId, docData.name, true, myEventSummary(docData))
-        .catch(e => console.warn('マイイベントへの記録に失敗:', e));
-      // 作成者が開いた最初の一瞬だけオリーブに見えないよう、新しいIDのテーマを先に記録する
-      try { if (docData.theme) localStorage.setItem('chouseikun_theme_' + evId, docData.theme); } catch (_) {}
-      location.href = `${location.origin}${location.pathname}?event=${evId}`;
+      openCreated = async () => {
+        // 遷移(unload)で書き込みが失われないよう完了を待つ。失敗しても遷移は続行（イベント自体は作成済み）
+        // サマリも一緒に書いておくと、一覧描画でこのイベントを読み直さずに済む
+        await withReadLimit(addMyEvent(evId, docData.name, true, myEventSummary(docData)))
+          .catch(e => console.warn('マイイベントへの記録に失敗:', e));
+        // 作成者が開いた最初の一瞬だけオリーブに見えないよう、新しいIDのテーマを先に記録する
+        try { if (docData.theme) localStorage.setItem('chouseikun_theme_' + evId, docData.theme); } catch (_) {}
+        location.href = `${location.origin}${location.pathname}?event=${evId}`;
+      };
+      creating = rawSetDoc(doc(db, 'events', evId), docData);
+      await trackSend(creating, true);
+      await openCreated();
     } catch (e) {
+      console.error(e);
+      if (e.code === 'send-timeout-queued') {
+        // もう一度押すと会が2つできてしまうので、ボタンは戻さず、届いたら自動で開く
+        showToast('まだ作成できていません。この画面を閉じずに、電波のよい所へ移動してください。つながると自動で開きます');
+        creating.then(openCreated).catch(() => { if (btn && info) { btn.textContent = info.label; btn.disabled = false; } });
+        return;
+      }
       if (btn && info) { btn.textContent = info.label; btn.disabled = false; }
-      showToast('作成に失敗しました'); console.error(e);
+      showToast(sendErrorText(e, '作成に失敗しました'));
     }
   }
 
@@ -4517,7 +4659,7 @@ body.gourmet-open #gFrame {
         // 初回発行はトランザクションで行う（2端末が同時に開いても1コードに収束させる。
         // 後勝ち setDoc だと片方の表示URLが「固定」のまま永久に無効になるため）
         const ref = doc(db, 'events', eventId, 'private', 'host');
-        const code = await runTransaction(db, async (tx) => {
+        const code = await rawRunTransaction(db, async (tx) => {
           const snap = await tx.get(ref);
           const existing = snap.exists() ? String(snap.data().code || '') : '';
           // ttl_at：イベント本体が消えた後にこの非公開データだけ残らないよう、同じ1年の期限に乗せる
@@ -4579,7 +4721,7 @@ body.gourmet-open #gFrame {
     // 注: ルール(isLegacyClaim)は「フィールド不存在」のみ許可。空配列 [] は必ず拒否されるので試みない。
     if (currentUser && data.ownerUids === undefined && isLegacyHost) {
       try {
-        await updateDoc(doc(db, 'events', eventId), { ownerUids: [currentUser.uid] });
+        await rawUpdateDoc(doc(db, 'events', eventId), { ownerUids: [currentUser.uid] });
       } catch (e) { console.error('claim error:', e); }
     }
 
@@ -4677,7 +4819,25 @@ body.gourmet-open #gFrame {
       }
     }
 
+    function showOffline() {
+      const title = document.getElementById('viewTitle');
+      if (title && title.tagName !== 'INPUT') title.textContent = 'つながりません';
+      document.getElementById('viewCard').style.display = 'block';
+      const lg = document.getElementById('voteLegend');
+      if (lg) lg.style.display = 'none';
+      const wrap = document.getElementById('tableWrap');
+      wrap.innerHTML = `<div class="empty-msg" style="color:var(--text-muted);">${themeArtHtml('empty-field')}電波のよい所で<br>もう一度お試しください。<br>
+        <button type="button" class="btn btn-secondary" id="offlineRetryBtn" style="margin-top:14px;">もう一度</button></div>`;
+      document.getElementById('offlineRetryBtn').addEventListener('click', () => location.reload());
+    }
+
     onSnapshot(eventRef, (snap) => {
+      if (!snap.exists() && snap.metadata.fromCache) {
+        // サーバに確かめられていない（電波が弱い）だけで、イベントが無いとは限らない。
+        // つながれば onSnapshot がもう一度呼ばれて、そのまま表示される
+        showOffline();
+        return;
+      }
       if (!snap.exists()) {
         applyTheme('olive'); // 先読みで当たったちいかわを、存在しないイベントには残さない
         document.getElementById('viewCard').style.display = 'block';
@@ -4714,7 +4874,7 @@ body.gourmet-open #gFrame {
       if (ttlTouched) return;
       if (!needsTtlRefresh(tsMillis(data && data.ttl_at), Date.now())) return;
       ttlTouched = true;
-      updateDoc(eventRef, { ttl_at: ttlTimestamp() })
+      rawUpdateDoc(eventRef, { ttl_at: ttlTimestamp() })
         .catch(e => { ttlTouched = false; console.warn('保存期限の更新に失敗:', e); });
     }
 
@@ -4731,6 +4891,7 @@ body.gourmet-open #gFrame {
       // 精算：未公開なら参加者には見せない（従来の保護を維持）
       if (view === 'settle' && !isHost && !data.settlePublished) {
         showEventPage('schedule');
+        document.getElementById('viewTitle').textContent = data.name || '';
         const legendEl = document.getElementById('voteLegend');
         if (legendEl) legendEl.style.display = 'none';
         document.getElementById('tableWrap').innerHTML = '<p class="empty-msg">' + themeArtHtml('empty-field') + '精算はまだ公開されていません。<br>ホストの公開をお待ちください。</p>';
@@ -4833,7 +4994,7 @@ body.gourmet-open #gFrame {
       try {
         await updateDoc(doc(db, 'events', eventId), { activeView: view });
         showToast('参加者に表示しました');
-      } catch (e) { console.error('publishView error:', e); showToast('切り替えに失敗しました'); }
+      } catch (e) { console.error('publishView error:', e); showToast(sendErrorText(e, '切り替えに失敗しました')); }
     }
     // ホストの現在ページに応じて公開ボタンを出し分け（公開中なら押下不可表示）
     function updatePublishBar(view, data) {
@@ -4895,7 +5056,7 @@ body.gourmet-open #gFrame {
           await updateDoc(doc(db, 'events', eventId), { 'venue.shop': val });
           showToast('🏠 お知らせの会場に設定しました');
         }
-      } catch (err) { console.error('venue set from tabel error:', err); showToast('会場の設定に失敗しました'); }
+      } catch (err) { console.error('venue set from tabel error:', err); showToast(sendErrorText(err, '会場の設定に失敗しました')); }
       pushVenueStateToTabel();
     });
 
@@ -5103,12 +5264,12 @@ body.gourmet-open #gFrame {
           // 書き込み結果を確認してから成功表示（失敗時に「更新しました」と偽らない）
           updateDoc(eventRef, { name: val })
             .then(() => { showToast('タイトルを更新しました'); if (currentUser) addMyEvent(eventId, val, true); })
-            .catch(e => { showToast('タイトルの更新に失敗しました'); console.error(e); });
+            .catch(e => { showToast(sendErrorText(e, 'タイトルの更新に失敗しました')); console.error(e); });
         }
       };
       input.addEventListener('blur', save);
       input.addEventListener('keydown', e => {
-        if (e.key === 'Enter') save();
+        if (isEnterKey(e)) save();
         if (e.key === 'Escape') { const span = document.createElement('span'); span.id='viewTitle'; span.textContent=current; input.replaceWith(span); }
       });
     });
@@ -5134,7 +5295,7 @@ body.gourmet-open #gFrame {
         if (val !== current) {
           updateDoc(eventRef, { memo: val })
             .then(() => showToast('メモを更新しました'))
-            .catch(e => { showToast('メモの更新に失敗しました'); console.error(e); });
+            .catch(e => { showToast(sendErrorText(e, 'メモの更新に失敗しました')); console.error(e); });
         }
       };
       ta.addEventListener('blur', save);
@@ -5180,7 +5341,7 @@ body.gourmet-open #gFrame {
           const el = document.getElementById(id); if (el) el.dataset.dirty = '';
         });
         showToast((shop || note || meetTime || meetPlace || eventDate) ? '🏠 集合・お店を保存しました' : '集合・お店をクリアしました', { art: true });
-      } catch (e) { showToast('保存に失敗しました'); console.error(e); }
+      } catch (e) { showToast(sendErrorText(e, '保存に失敗しました')); console.error(e); }
     });
 
     // venueBrief: 状態を UI に反映（未取得/取得中/プレビュー/エラー）
@@ -5252,7 +5413,7 @@ body.gourmet-open #gFrame {
           if (eventDate) updates.eventDate = eventDate;
           await updateDoc(doc(db, 'events', eventId), updates);
         } catch (e) {
-          showToast('店情報の保存に失敗しました'); console.error(e);
+          showToast(sendErrorText(e, '店情報の保存に失敗しました')); console.error(e);
           return;
         }
       }
@@ -5313,7 +5474,7 @@ body.gourmet-open #gFrame {
       try {
         await updateDoc(doc(db, 'events', eventId), { 'venue.brief.visible': !!e.target.checked });
       } catch (err) {
-        showToast('切替に失敗しました');
+        showToast(sendErrorText(err, '切替に失敗しました'));
         e.target.checked = !e.target.checked;
       }
     });
@@ -5333,7 +5494,7 @@ body.gourmet-open #gFrame {
       try {
         await updateDoc(doc(db, 'events', eventId), { 'venue.brief': deleteField() });
         showToast('店情報を削除しました');
-      } catch (e) { showToast('削除に失敗しました'); console.error(e); }
+      } catch (e) { showToast(sendErrorText(e, '削除に失敗しました')); console.error(e); }
     });
 
     // プッシュ通知 ON/OFF（機能別）：日程調整=notifyUids／精算=settleNotifyUids。
@@ -5376,7 +5537,7 @@ body.gourmet-open #gFrame {
             tx.update(ref, { [field]: uids });
           });
           showToast(toggle.checked ? onMsg : '通知をオフにしました');
-        } catch (err) { if (toggle.checked) toggle.checked = false; showToast('設定に失敗しました'); console.error(err); }
+        } catch (err) { if (toggle.checked) toggle.checked = false; showToast(sendErrorText(err, '設定に失敗しました')); console.error(err); }
       });
     }
     attachNotifyToggle('notifyToggle', 'notifyUids',
@@ -5399,7 +5560,7 @@ body.gourmet-open #gFrame {
           // 失敗時は textarea が残る（入力を失わず再試行できる）
           updateDoc(eventRef, { memo: val })
             .then(() => showToast('メモを追加しました'))
-            .catch(e => { showToast('メモの追加に失敗しました'); console.error(e); });
+            .catch(e => { showToast(sendErrorText(e, 'メモの追加に失敗しました')); console.error(e); });
         }
         else { ta.replaceWith(addMemoWrap); }
       };
@@ -5686,7 +5847,7 @@ body.gourmet-open #gFrame {
             } catch (e) {
               if (e.message === 'DUP') showToast('同じ名前が既に登録されています');
               else if (e.message === 'GONE') showToast('対象の参加者が見つかりません');
-              else { showToast('変更に失敗しました'); console.error(e); }
+              else { showToast(sendErrorText(e, '変更に失敗しました')); console.error(e); }
             }
             return; // 再描画はonSnapshotに任せる
           }
@@ -5706,7 +5867,7 @@ body.gourmet-open #gFrame {
               await updateDoc(doc(db, 'events', eventId), updates);
             } catch (e) {
               // 失敗時は編集モードを維持（入力を失わず再試行できる）
-              showToast('保存に失敗しました。通信状態を確認してもう一度お試しください');
+              showToast(sendErrorText(e, '保存に失敗しました'));
               console.error(e);
               return;
             } finally {
@@ -5777,7 +5938,7 @@ body.gourmet-open #gFrame {
             tx.update(ref, { participants: newP });
           });
           showToast(`${name} さんの回答を削除しました`);
-        } catch (e) { showToast('削除に失敗しました'); console.error(e); }
+        } catch (e) { showToast(sendErrorText(e, '削除に失敗しました')); console.error(e); }
       });
     });
   }
@@ -5888,19 +6049,19 @@ body.gourmet-open #gFrame {
   function memberDiffHandlers(view) {
     return {
       onAdd: async (name) => {
-        try { await mutateMemberDiff(view, 'add', name); showToast(`${name} を追加しました`); }
-        catch (e) { showToast('追加に失敗しました'); console.error(e); }
+        try { await mutateMemberDiff(view, 'add', name); showToast(`${name} を追加しました`); return true; }
+        catch (e) { showToast(sendErrorText(e, '追加に失敗しました')); console.error(e); return false; }
       },
       onRename: async (old, nn) => {
         try {
           await mutateMemberDiff(view, 'remove', old);
           await mutateMemberDiff(view, 'add', nn);
           showToast('変更しました');
-        } catch (e) { showToast('変更に失敗しました'); console.error(e); }
+        } catch (e) { showToast(sendErrorText(e, '変更に失敗しました')); console.error(e); }
       },
       onDelete: async (nm) => {
         try { await mutateMemberDiff(view, 'remove', nm); showToast(`${nm} を削除しました`); }
-        catch (e) { showToast('削除に失敗しました'); console.error(e); }
+        catch (e) { showToast(sendErrorText(e, '削除に失敗しました')); console.error(e); }
       },
     };
   }
@@ -5908,7 +6069,8 @@ body.gourmet-open #gFrame {
   // 精算のメンバーリスト（作成画面・メンバー編集画面で共通のデザイン）
   // members: 現在のメンバー配列 / handlers: { onAdd(name), onRename(old,new), onDelete(name) }
   function renderBoxedMemberList(container, members, handlers) {
-    if (!container) return;
+    if (!container || holdWhileTyping(container)) return;
+    const restoreNew = keepNewInput(container, '.mbr-new');
     container.innerHTML = `
       <div class="member-box">
         ${members.map(m => `<div class="member-line">
@@ -5922,17 +6084,22 @@ body.gourmet-open #gFrame {
         </div>
       </div>`;
 
+    restoreNew();
     const newInput = container.querySelector('.mbr-new');
     const doAdd = async () => {
       const name = (newInput.value || '').trim();
       const err = validateParticipantName(name);
       if (err) { showToast(err); return; }
       if (members.some(x => normalizeName(x) === normalizeName(name))) { showToast('同じ名前が既に登録されています'); return; }
-      await handlers.onAdd(name);
+      // 先に空にする（追加で描き直されたとき、送った名前が欄に戻らないように）。失敗したら戻す
       newInput.value = '';
+      if (await handlers.onAdd(name) === false) {
+        const el = container.querySelector('.mbr-new');
+        if (el && !el.value) el.value = name;
+      }
     };
     container.querySelector('.mbr-add')?.addEventListener('click', doAdd);
-    newInput?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doAdd(); } });
+    newInput?.addEventListener('keydown', e => { if (isEnterKey(e)) { e.preventDefault(); doAdd(); } });
 
     container.querySelectorAll('.mbr-rename').forEach(b => b.addEventListener('click', async () => {
       const old = b.dataset.name;
@@ -6063,7 +6230,7 @@ body.gourmet-open #gFrame {
     list.querySelectorAll('.wl-del').forEach(b => b.addEventListener('click', async () => {
       if (!confirm('この立替を削除しますか？')) return;
       try { await deleteWalicaExpense(b.dataset.id); showToast('立替を削除しました'); }
-      catch (e) { showToast('削除に失敗しました'); console.error(e); }
+      catch (e) { showToast(sendErrorText(e, '削除に失敗しました')); console.error(e); }
     }));
   }
 
@@ -6113,6 +6280,7 @@ body.gourmet-open #gFrame {
       </div>`;
     form.style.display = 'block';
     form.dataset.editId = existing ? existing.id : '';
+    form.dataset.newId = randomId(12); // 追加の番号は入力欄を開いた時に決める（送り直しても同じ立替として扱う）
     document.getElementById('walicaAddExpenseBtn').style.display = 'none';
     form.querySelectorAll('.wl-share-chip input').forEach(cb => cb.addEventListener('change', () => {
       cb.closest('.wl-share-chip').classList.toggle('on', cb.checked);
@@ -6140,19 +6308,24 @@ body.gourmet-open #gFrame {
     const editId = document.getElementById('walicaExpenseForm').dataset.editId;
     try {
       if (editId) await updateWalicaExpense(editId, { title, amount, payer, sharedWith });
-      else await addWalicaExpense({ id: randomId(12), title, amount, payer, sharedWith, createdAt: Date.now() });
+      else await addWalicaExpense({ id: document.getElementById('walicaExpenseForm').dataset.newId, title, amount, payer, sharedWith, createdAt: Date.now() });
       closeWalicaExpenseForm();
       showToast(editId ? '立替を更新しました' : '立替を追加しました');
-    } catch (e) { showToast('保存に失敗しました'); console.error(e); }
+    } catch (e) { showToast(sendErrorText(e, '保存に失敗しました')); console.error(e); }
   }
 
+  // 同じ番号の立替が既にあれば置き換える（返事が来ずに送り直したとき、2件に増やさない）
+  function withExpense(expenses, exp) {
+    const arr = Array.isArray(expenses) ? expenses.slice() : [];
+    const at = arr.findIndex(e => e && e.id === exp.id);
+    if (at >= 0) arr[at] = exp; else arr.push(exp);
+    return arr;
+  }
   async function addWalicaExpense(exp) {
     await runTransaction(db, async (tx) => {
       const ref = doc(db, 'events', eventId);
       const d = (await tx.get(ref)).data();
-      const arr = Array.isArray(d.expenses) ? d.expenses.slice() : [];
-      arr.push(exp);
-      tx.update(ref, { expenses: arr });
+      tx.update(ref, { expenses: withExpense(d.expenses, exp) });
     });
   }
   async function updateWalicaExpense(id, patch) {
@@ -6190,13 +6363,13 @@ body.gourmet-open #gFrame {
       await updateDoc(doc(db, 'events', eventId), { name: nn });
       showToast('タイトルを更新しました');
       if (currentUser) addMyEvent(eventId, nn, true);
-    } catch (e) { showToast('更新に失敗しました'); console.error(e); }
+    } catch (e) { showToast(sendErrorText(e, '更新に失敗しました')); console.error(e); }
   });
 
   // ══════════ 座席決め（条件付きランダム／卓分け） ══════════
   async function updateSeating(patch) {
     try { await updateDoc(doc(db, 'events', eventId), patch); }
-    catch (e) { showToast('保存に失敗しました'); console.error(e); }
+    catch (e) { showToast(sendErrorText(e, '保存に失敗しました')); console.error(e); }
   }
 
   // ══════════ 座席決め（何次会対応） ══════════
@@ -6477,7 +6650,7 @@ body.gourmet-open #gFrame {
     const before = latestEventData;
     const optimistic = applyPartyPatch(before, partyId, patch);
     if (optimistic) { latestEventData = optimistic; renderSeatingBoard(latestEventData); }
-    let r = -1;
+    let r = -1, sendErr = null;
     try {
       r = await mutateParties(partyId, (ps, at) => { ps[at] = { ...ps[at], ...patch }; return ps; }, opts);
     } catch (e) {
@@ -6485,6 +6658,7 @@ body.gourmet-open #gFrame {
       // showToast まで届かないまま「復元は行われるが文言はグローバルの
       // unhandledrejection 網（通信に失敗しました）」という汎用文言になってしまう。
       console.error('座席の保存に失敗しました:', e);
+      sendErr = e;
       r = -1;
     } finally {
       if (r < 0 && optimistic && latestEventData === optimistic && lastServerEventData) {
@@ -6493,7 +6667,7 @@ body.gourmet-open #gFrame {
       }
     }
     if (r === -2) showToast('確定中のため変更できません。確定を解除してください');
-    else if (r < 0) showToast('座席の保存に失敗しました');
+    else if (r < 0) showToast(sendErrorText(sendErr, '座席の保存に失敗しました'));
     return r;
   }
 
@@ -7160,7 +7334,7 @@ body.gourmet-open #gFrame {
       const idx = await mutateParties(target.id, (ps, at) => { ps[at] = { ...ps[at], name: nn }; return ps; },
         { allowConfirmed: true });
       showToast(idx >= 0 ? '名称を変更しました' : 'この会は既に削除されています');
-    } catch (e) { showToast('変更に失敗しました'); console.error(e); }
+    } catch (e) { showToast(sendErrorText(e, '変更に失敗しました')); console.error(e); }
   }
   // 「＋次会」は確定中のタブにも出続けるボタンで、押される前にローカルの写しが
   // 古くなっていることがある（例：共同ホストAが直前に確定・席替えしたが、Bの画面は
@@ -7179,8 +7353,10 @@ body.gourmet-open #gFrame {
   // seatingActiveParty の代入は runTransaction が解決したあとに1回だけ行う
   // （トランザクションが最終的に失敗した場合は代入しない。失敗したのにタブだけ
   // 移動してしまうのを防ぐ）。
+  let _newPartyId = null; // 送り直しても同じ次会として扱うための番号（成功したら捨てる）
   async function addSeatingParty() {
     const startId = (activeParty(latestEventData || {}) || {}).id;
+    const partyIdToAdd = _newPartyId || (_newPartyId = randomId(6));
     try {
       let newLen = 0;
       let resolvedActive = 0;
@@ -7188,17 +7364,20 @@ body.gourmet-open #gFrame {
         const ref = doc(db, 'events', eventId);
         const d = (await tx.get(ref)).data() || {};
         const parties = getParties(d).map(p => ({ ...p }));
+        const already = parties.findIndex(p => p.id === partyIdToAdd);
+        if (already >= 0) { newLen = parties.length; resolvedActive = already; return; } // 前回の送信が届いていた
         const srcIdx = startId ? parties.findIndex(p => p.id && p.id === startId) : -1;
         const src = parties[srcIdx >= 0 ? srcIdx : clampActiveIdx(parties)];
         const tables = (src.tables || []).map(t => ({ id: randomId(6), name: t.name, capacity: t.capacity, shape: t.shape || 'rect', orient: t.orient === 'v' ? 'v' : 'h', ...(Number.isInteger(parseInt(t.slot)) ? { slot: parseInt(t.slot) } : {}) }));
-        parties.push({ id: randomId(6), name: `${parties.length + 1}次会`, tables, assignment: null, locks: [], absent: (src.absent || []).slice(), tableCols: src.tableCols || 1, tableRows: src.tableRows || null, freeLayout: !!src.freeLayout });
+        parties.push({ id: partyIdToAdd, name: `${parties.length + 1}次会`, tables, assignment: null, locks: [], absent: (src.absent || []).slice(), tableCols: src.tableCols || 1, tableRows: src.tableRows || null, freeLayout: !!src.freeLayout });
         newLen = parties.length;
         resolvedActive = newLen - 1;
         tx.update(ref, { seatParties: parties });
       });
+      _newPartyId = null;
       seatingActiveParty = resolvedActive;
       showToast(`${newLen}次会を追加しました（卓は前回をコピー）`);
-    } catch (e) { showToast('追加に失敗しました'); console.error(e); }
+    } catch (e) { showToast(sendErrorText(e, '追加に失敗しました')); console.error(e); }
   }
   async function deleteSeatingParty() {
     const parties = getParties(latestEventData);
@@ -7216,7 +7395,7 @@ body.gourmet-open #gFrame {
       if (idx < 0) { showToast('この会は既に削除されています'); return; }
       seatingActiveParty = Math.max(0, idx - 1);
       showToast('削除しました');
-    } catch (e) { showToast('削除に失敗しました'); console.error(e); }
+    } catch (e) { showToast(sendErrorText(e, '削除に失敗しました')); console.error(e); }
   }
 
   function renderSeatingAttendance(data) {
@@ -7541,7 +7720,8 @@ body.gourmet-open #gFrame {
   // メンバー・色タグ（全次会共通）
   function renderSeatingMembers(data) {
     const box = document.getElementById('seatingMemberBox');
-    if (!box) return;
+    if (!box || holdWhileTyping(box)) return;
+    const restoreNew = keepNewInput(box, '#seatNewMember');
     const members = viewMembers(data, 'seating');
     box.innerHTML = members.map(n => {
       const cur = seatColorOf(data, n);
@@ -7556,6 +7736,7 @@ body.gourmet-open #gFrame {
       </div>`;
     }).join('') +
       `<div class="member-add" style="margin-top:10px;"><input type="text" id="seatNewMember" placeholder="メンバー名を追加" style="flex:1;margin-bottom:0;"><button type="button" class="btn btn-secondary" id="seatAddMemberBtn" style="white-space:nowrap;">追加</button></div>`;
+    restoreNew();
 
     box.querySelectorAll('.seat-color-swatch').forEach(sw => sw.addEventListener('click', () => seatingSetColor(sw.dataset.name, sw.dataset.color)));
     box.querySelectorAll('.smr-del').forEach(b => b.addEventListener('click', () => { if (confirm(`「${b.dataset.name}」を削除しますか？`)) seatingDeleteMember(b.dataset.name); }));
@@ -7569,10 +7750,14 @@ body.gourmet-open #gFrame {
       const inp = box.querySelector('#seatNewMember');
       const name = (inp.value || '').trim();
       const err = validateParticipantName(name); if (err) { showToast(err); return; }
-      seatingAddMember(name);
+      inp.value = '';
+      seatingAddMember(name).then(ok => {
+        const el = box.querySelector('#seatNewMember');
+        if (ok === false && el && !el.value) el.value = name; // 追加できなかったら欄に戻す
+      });
     };
     box.querySelector('#seatAddMemberBtn')?.addEventListener('click', addFn);
-    box.querySelector('#seatNewMember')?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addFn(); } });
+    box.querySelector('#seatNewMember')?.addEventListener('keydown', e => { if (isEnterKey(e)) { e.preventDefault(); addFn(); } });
   }
   // 座席のメンバー編集は日程の参加者(土台)を書き換えず、座席画面の差分だけを更新する。
   // 座席で消した人は割り勘・精算にも反映されるが、日程の回答表からは消えない。
@@ -7581,12 +7766,12 @@ body.gourmet-open #gFrame {
     // 削除・改名と同じガード。追加も全次会で共通のメンバー一覧を増やす操作のため、
     // 確定中の次会があると、その次会の盤面に「未割当」として現れてしまう
     // （例：2次会を確定中に1次会タブでメンバーを追加すると、確定済み2次会にも現れる）。
-    if (anyPartyConfirmed(data)) { showToast(SEATING_MEMBER_LOCK_MSG); return; }
+    if (anyPartyConfirmed(data)) { showToast(SEATING_MEMBER_LOCK_MSG); return false; }
     if (viewMembers(data, 'seating').some(n => normalizeName(n) === normalizeName(name))) {
-      showToast('同じ名前が既に登録されています'); return;
+      showToast('同じ名前が既に登録されています'); return false;
     }
-    try { await mutateMemberDiff('seating', 'add', name); showToast(`${name} を追加しました`); }
-    catch (e) { showToast('追加に失敗しました'); console.error(e); }
+    try { await mutateMemberDiff('seating', 'add', name); showToast(`${name} を追加しました`); return true; }
+    catch (e) { showToast(sendErrorText(e, '追加に失敗しました')); console.error(e); return false; }
   }
   // メンバーは全次会で共通のため、確定は表示中の次会だけでなく anyPartyConfirmed で
   // 「どれか1件でも確定しているか」を見る（activeParty だけを見ると、表示していない
@@ -7615,7 +7800,7 @@ body.gourmet-open #gFrame {
         return { seatTags: tags, seatParties: parties, memberDiff: diff };
       });
       if (r === -2) { showToast(SEATING_MEMBER_LOCK_MSG); return; }
-    } catch (e) { showToast('削除に失敗しました'); console.error(e); }
+    } catch (e) { showToast(sendErrorText(e, '削除に失敗しました')); console.error(e); }
   }
   async function seatingRenameMember(old, nn) {
     const data = latestEventData;
@@ -7640,7 +7825,7 @@ body.gourmet-open #gFrame {
         return { seatTags: tags, seatParties: parties, memberDiff: diff };
       });
       if (r === -2) { showToast(SEATING_MEMBER_LOCK_MSG); return; }
-    } catch (e) { showToast('変更に失敗しました'); console.error(e); }
+    } catch (e) { showToast(sendErrorText(e, '変更に失敗しました')); console.error(e); }
   }
   async function seatingSetColor(name, key) {
     const data = latestEventData;
@@ -7652,7 +7837,7 @@ body.gourmet-open #gFrame {
   // 卓の設定（この次会）
   function renderSeatingTables(data) {
     const box = document.getElementById('seatingTableBox');
-    if (!box) return;
+    if (!box || holdWhileTyping(box, '.stn, .stcap')) return;
     const party = activeParty(data);
     const tables = party.tables || [];
     box.innerHTML = tables.map(t => {
@@ -7728,8 +7913,10 @@ body.gourmet-open #gFrame {
         }
         updateActiveParty(patch);
       };
-      row.querySelector('.stn').addEventListener('blur', save);
-      row.querySelector('.stcap').addEventListener('blur', save);
+      // 次の欄へ移り終わってから保存する（移る途中で描き直すと、移った先の欄が消える）
+      const saveAfterMove = () => setTimeout(save, 0);
+      row.querySelector('.stn').addEventListener('blur', saveAfterMove);
+      row.querySelector('.stcap').addEventListener('blur', saveAfterMove);
       row.querySelector('.stshape').addEventListener('change', save);
       row.querySelector('.stsplit')?.addEventListener('change', save);
     });
@@ -7901,7 +8088,7 @@ body.gourmet-open #gFrame {
       await updateDoc(doc(db, 'events', eventId), { name: nn });
       showToast('タイトルを更新しました');
       if (currentUser) addMyEvent(eventId, nn, true);
-    } catch (e) { showToast('更新に失敗しました'); console.error(e); }
+    } catch (e) { showToast(sendErrorText(e, '更新に失敗しました')); console.error(e); }
   });
 
   // 開催日から Googleカレンダー テンプレートURL を作る（日付が無ければ null）。
@@ -7963,8 +8150,91 @@ body.gourmet-open #gFrame {
     else showToast('開催日が設定されていません');
   });
 
+  // ── 触っている間は表を描き直さない ──
+  // 表は更新のたびに丸ごと作り直すので、名前を打っている最中にほかの人の回答が届くと、
+  // 打っていた欄が消えて文字が入らなくなり、横に送った位置も左端へ戻っていた。
+  // 打っている間（変換中・最後の入力から数秒）と指で触れている間は待ち、落ち着いてから描く。
+  const TABLE_TYPING_MS = 5000;
+  let _tableTypedAt = 0, _tableComposing = false, _tableTouching = false, _tableTimer = null;
+  (function watchTableTouch() {
+    const wrap = document.getElementById('tableWrap');
+    const typed = e => { if (e.target.matches('input, textarea')) _tableTypedAt = Date.now(); };
+    wrap.addEventListener('focusin', typed);
+    wrap.addEventListener('input', typed);
+    wrap.addEventListener('focusout', () => { _tableTypedAt = 0; _tableComposing = false; });
+    wrap.addEventListener('compositionstart', () => { _tableComposing = true; });
+    wrap.addEventListener('compositionend', () => { _tableComposing = false; });
+    wrap.addEventListener('pointerdown', () => { _tableTouching = true; });
+    ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, () => { _tableTouching = false; }));
+    // 登録・削除などを押した後は、その結果をすぐ見せる（待たせない）
+    wrap.addEventListener('click', e => {
+      if (e.target.closest('button:not(.vote-btn):not(.bulk-vote-btn)')) { _tableTypedAt = 0; _tableComposing = false; _tableTouching = false; }
+    }, true);
+  })();
+  function isTableBusy() {
+    return _tableComposing || _tableTouching || (Date.now() - _tableTypedAt < TABLE_TYPING_MS);
+  }
+  function renderTableWhenIdle() {
+    clearTimeout(_tableTimer);
+    _tableTimer = setTimeout(() => {
+      if (isTableBusy()) { renderTableWhenIdle(); return; }
+      if (rerenderCurrentEvent) rerenderCurrentEvent();
+    }, 400);
+  }
+  // 作り直しても残す入力欄（値を変えたものだけ）。打っていた欄と文字の位置も戻す
+  function tableFieldKey(el) {
+    return el.id ? '#' + el.id : (el.dataset.name !== undefined ? `.${el.classList[0]}[data-name="${CSS.escape(el.dataset.name)}"]` : '');
+  }
+  function keepTableFields(wrap) {
+    const act = document.activeElement;
+    const kept = { scroll: wrap.querySelector('.table-wrap')?.scrollLeft || 0, values: [], focus: null };
+    wrap.querySelectorAll('.note-input, .pname-input, #addDateFrom, #addDateTo, #addTimeInput').forEach(el => {
+      if (el.value !== el.defaultValue && !_savingEditRows.has(el.dataset.name)) kept.values.push([tableFieldKey(el), el.value]);
+    });
+    if (act && wrap.contains(act) && act.matches('input, textarea')) {
+      let sel = null;
+      try { sel = [act.selectionStart, act.selectionEnd]; } catch (_) {}
+      kept.focus = { key: tableFieldKey(act), sel };
+    }
+    return kept;
+  }
+  function restoreTableFields(wrap, kept) {
+    kept.values.forEach(([key, value]) => { const el = key && wrap.querySelector(key); if (el) el.value = value; });
+    const tw = wrap.querySelector('.table-wrap');
+    if (tw) tw.scrollLeft = kept.scroll;
+    const el = kept.focus && kept.focus.key && wrap.querySelector(kept.focus.key);
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    try { if (kept.focus.sel && kept.focus.sel[0] != null) el.setSelectionRange(...kept.focus.sel); } catch (_) {}
+  }
+
+  // ── 書きかけの回答を端末に残す ──
+  // 途中で閉じたり、ほかのアプリへ行って読み直されたりしても、名前と回答を入れ直さなくてよいように。
+  // 登録がサーバに届いたら消す。候補日が変わってもずれないよう、番号ではなく日付で持つ
+  const ANSWER_DRAFT_DAYS = 14;
+  const answerDraftKey = () => 'chouseikun_answer_' + eventId;
+  function readAnswerDraft(now) {
+    try {
+      const d = JSON.parse(localStorage.getItem(answerDraftKey()) || 'null');
+      return d && now - d.at < ANSWER_DRAFT_DAYS * 86400000 ? d : null;
+    } catch (_) { return null; }
+  }
+  function saveAnswerDraft(wrap, dates) {
+    const votes = {};
+    dates.forEach((d, i) => { const b = wrap.querySelector(`.vote-btn[data-new-idx="${i}"].selected`); if (b) votes[d] = b.dataset.key; });
+    const name = wrap.querySelector('#newName')?.value || '', note = wrap.querySelector('#newNote')?.value || '';
+    try {
+      if (name.trim() || note.trim() || Object.keys(votes).length) localStorage.setItem(answerDraftKey(), JSON.stringify({ name, note, votes, at: Date.now() }));
+      else localStorage.removeItem(answerDraftKey());
+    } catch (_) {}
+  }
+  function clearAnswerDraft() { try { localStorage.removeItem(answerDraftKey()); } catch (_) {} }
+  let _answerDraftLoaded = false;
+
   function renderTable(dates, participants, confirmedDate, participantOrder) {
     const wrap = document.getElementById('tableWrap');
+    if (wrap.querySelector('.table-wrap') && !resetNewEntry && !_savingEditRows.size && isTableBusy()) { renderTableWhenIdle(); return; }
+    const keptFields = keepTableFields(wrap);
     const allEntries = Object.entries(participants);
 
     // 並び順の適用
@@ -8033,6 +8303,17 @@ body.gourmet-open #gFrame {
         if (sel) savedInput.newVotes[i] = sel.dataset.key;
       });
     }
+    // 開いた最初の1回だけ、前に書きかけた回答を戻す
+    if (!_answerDraftLoaded) {
+      _answerDraftLoaded = true;
+      const draft = readAnswerDraft(Date.now());
+      if (draft && allEntries.some(([n]) => normalizeName(n) === normalizeName(draft.name))) clearAnswerDraft(); // もう登録できていた
+      else if (draft) {
+        savedInput.newName = draft.name || '';
+        savedInput.newNote = draft.note || '';
+        dates.forEach((d, i) => { if (draft.votes && draft.votes[d]) savedInput.newVotes[i] = draft.votes[d]; });
+      }
+    }
     allEntries.forEach(([name, votes]) => {
       // 編集モード中の行は全セルの選択状態を保持（回答済みセルも変更中の可能性あり）
       const inEditMode = !!wrap.querySelector(`.edit-btn[data-name="${CSS.escape(name)}"].editing`);
@@ -8081,6 +8362,7 @@ body.gourmet-open #gFrame {
       if (btn) {
         wrap.querySelectorAll(`.vote-btn[data-new-idx="${idx}"]`).forEach(b => b.classList.remove('selected'));
         btn.classList.add('selected');
+        btn.setAttribute('aria-pressed', 'true');
       }
     });
     Object.entries(savedInput.pendingVotes).forEach(([name, votes]) => {
@@ -8107,28 +8389,37 @@ body.gourmet-open #gFrame {
       });
       const delBtn = wrap.querySelector(`.del-btn[data-name="${CSS.escape(name)}"]`);
       if (delBtn) delBtn.classList.add('visible');
+      const th = editBtn.closest('th');
+      const disp = th?.querySelector('.pname-display'), nameInput = th?.querySelector('.pname-input');
+      if (disp) disp.style.display = 'none';
+      if (nameInput) nameInput.style.display = 'inline-block';
     });
+    restoreTableFields(wrap, keptFields);
 
     attachVoteHandlers(wrap);
     attachNoteHandlers(wrap);
     attachDeleteHandlers(wrap, dates);
     if (isHost) attachDateEditHandlers(wrap, dates);
+    const keepDraft = () => saveAnswerDraft(wrap, dates);
+    wrap.querySelectorAll('#newName, #newNote').forEach(el => el.addEventListener('input', keepDraft));
+    wrap.querySelectorAll('.vote-btn[data-new-idx], .bulk-vote-btn:not([data-bulk-name])').forEach(el => el.addEventListener('click', keepDraft));
 
     // ── ホスト専用：日程確定ボタン ──
     if (isHost) {
       wrap.querySelectorAll('.confirm-btn').forEach(btn => {
         btn.addEventListener('click', async () => {
           const idx = parseInt(btn.dataset.dateIdx);
+          // 押した人が見ていた表示から「確定」か「解除」かを決める（送り直しで逆に戻らないように）
+          const turnOff = btn.classList.contains('confirmed');
           try {
             const wasConfirmed = await runTransaction(db, async (tx) => {
               const ref = doc(db, 'events', eventId);
-              const current = (await tx.get(ref)).data().confirmedDate;
-              const isSame = current === idx;
-              tx.update(ref, { confirmedDate: isSame ? null : idx });
-              return isSame;
+              await tx.get(ref);
+              tx.update(ref, { confirmedDate: turnOff ? null : idx });
+              return turnOff;
             });
             showToast(wasConfirmed ? '確定を解除しました' : '日程を確定しました');
-          } catch (e) { showToast('更新に失敗しました'); console.error(e); }
+          } catch (e) { showToast(sendErrorText(e, '更新に失敗しました')); console.error(e); }
         });
       });
 
@@ -8152,7 +8443,7 @@ body.gourmet-open #gFrame {
               if (dir === 'right' && idx < order.length-1) [order[idx], order[idx+1]] = [order[idx+1], order[idx]];
               tx.update(ref, { participantOrder: order });
             });
-          } catch (e) { showToast('並び替えに失敗しました'); console.error(e); }
+          } catch (e) { showToast(sendErrorText(e, '並び替えに失敗しました')); console.error(e); }
         });
       });
     }
@@ -8181,7 +8472,7 @@ body.gourmet-open #gFrame {
           if (rerenderCurrentEvent) rerenderCurrentEvent(); // 念のため最新データで即再描画（列がブランクにならないように）
         } catch (e) {
           btn.disabled = false; // 失敗時はボタンを復帰させ、選択済みの回答から再登録できるようにする
-          showToast('登録に失敗しました。通信状態を確認してもう一度お試しください');
+          showToast(sendErrorText(e, '登録に失敗しました'));
           console.error(e);
         }
       });
@@ -8233,11 +8524,12 @@ body.gourmet-open #gFrame {
             [`participants.${rawName}`]: votes,
             participantOrder: newOrder,
           });
+          clearAnswerDraft();
           showToast(`${rawName} さんの回答を登録しました`, { art: true });
           if (rerenderCurrentEvent) rerenderCurrentEvent(); // 念のため最新データで即再描画
         } catch (e) {
           resetNewEntry = false; // 失敗時は入力を維持
-          showToast('登録に失敗しました'); console.error(e);
+          showToast(sendErrorText(e, '登録に失敗しました')); console.error(e);
         }
       });
     }
@@ -8289,7 +8581,7 @@ body.gourmet-open #gFrame {
           showToast('日程を削除しました');
         } catch (e) {
           if (e.message === 'GONE') showToast('この日程は既に削除されています');
-          else { showToast('削除に失敗しました'); console.error(e); }
+          else { showToast(sendErrorText(e, '削除に失敗しました')); console.error(e); }
         }
       });
     });
@@ -8343,7 +8635,7 @@ body.gourmet-open #gFrame {
           if (timeInput) timeInput.value = '';
         } catch (e) {
           if (e.message === 'ALL_EXIST') showToast('指定した日程はすべて登録済みです');
-          else { showToast('追加に失敗しました'); console.error(e); }
+          else { showToast(sendErrorText(e, '追加に失敗しました')); console.error(e); }
         }
       });
     }
@@ -8381,7 +8673,7 @@ body.gourmet-open #gFrame {
           });
           renderCoHostList(updated, base, eventId);
           showToast('共同ホストを解除しました');
-        } catch (e) { showToast('解除に失敗しました'); console.error(e); }
+        } catch (e) { showToast(sendErrorText(e, '解除に失敗しました')); console.error(e); }
       });
     });
   }
@@ -8534,7 +8826,7 @@ body.gourmet-open #gFrame {
       if (list.style.display === 'none') return;
       if (e.key === 'ArrowDown')  { e.preventDefault(); moveActive(1); }
       if (e.key === 'ArrowUp')    { e.preventDefault(); moveActive(-1); }
-      if (e.key === 'Enter' && activeIdx >= 0) {
+      if (isEnterKey(e) && activeIdx >= 0) {
         e.preventDefault();
         input.value = list.querySelectorAll('.branch-ac-item')[activeIdx].dataset.name;
         closeList();
@@ -8928,7 +9220,7 @@ body.gourmet-open #gFrame {
       }
       await updateDoc(doc(db, 'events', eventId), patch);
     } catch (e) {
-      showToast('保存に失敗しました。通信状態を確認してもう一度お試しください');
+      showToast(sendErrorText(e, '保存に失敗しました'));
       console.error(e);
       return false;   // 失敗時は成功表示（バッジ・toast）を出さない
     }
@@ -9211,20 +9503,21 @@ body.gourmet-open #gFrame {
     result.querySelectorAll('.paid-check').forEach(cb => {
       cb.addEventListener('change', async () => {
         const name = cb.dataset.name;
+        const want = cb.checked;
         const row = result.querySelector(`#row-${cb.dataset.ri}`);
-        if (row) row.classList.toggle('paid', cb.checked);
+        if (row) row.classList.toggle('paid', want);
         try {
           await runTransaction(db, async (tx) => {
             const ref = doc(db, 'events', eventId);
             const currentPaid = { ...((await tx.get(ref)).data().settle?.paid || {}) };
-            currentPaid[name] = cb.checked;
+            currentPaid[name] = want;
             tx.update(ref, { 'settle.paid': currentPaid });
           });
-          showToast(cb.checked ? '支払済みにしました' : '支払済みを取り消しました');
+          showToast(want ? '支払済みにしました' : '支払済みを取り消しました');
         } catch (e) {
-          if (row) row.classList.toggle('paid', !cb.checked); // 失敗時はUIを戻す
-          cb.checked = !cb.checked;
-          showToast('更新に失敗しました'); console.error(e);
+          if (row) row.classList.toggle('paid', !want); // 失敗時はUIを戻す
+          cb.checked = !want;
+          showToast(sendErrorText(e, '更新に失敗しました')); console.error(e);
         }
       });
     });

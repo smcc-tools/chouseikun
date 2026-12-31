@@ -34,7 +34,7 @@ function makeEnv(seatParties, activeIdx = 0, latestEventDataSnapshot = null) {
   return { store, toasts, renders, globals };
 }
 
-const NAMES = ['updateActiveParty', 'applyPartyPatch', 'mutateParties', 'isPartyConfirmed', 'getParties', 'activeParty', 'clampActiveIdx'];
+const NAMES = ['sendErrorText', 'updateActiveParty', 'applyPartyPatch', 'mutateParties', 'isPartyConfirmed', 'getParties', 'activeParty', 'clampActiveIdx'];
 const P = (id, name, extra = {}) => ({ id, name, tables: [], assignment: null, locks: [], ...extra });
 
 test('confirmed 未設定の次会は未確定', () => {
@@ -143,7 +143,7 @@ test('楽観更新: -1（対象の次会が見つからない）でも、直近�
   assert.equal(env.renders.length, 2, '楽観更新の描画1回＋失敗後に戻す描画1回の計2回のはず');
   assert.deepEqual(env.renders[1].seatParties[0].locks, [], '直近のサーバ状態（ロック無し）へ戻る');
   assert.equal(env.store.writes.length, 0);
-  assert.equal(env.toasts.join(''), '座席の保存に失敗しました');
+  assert.equal(env.toasts.join(''), '座席の保存に失敗しました。もう一度お試しください');
 });
 
 test('楽観更新: 例外が飛んでも直近のサーバ状態へ戻し、座席の保存失敗と分かるトーストを出す（Minor指摘の再現）', async () => {
@@ -155,7 +155,7 @@ test('楽観更新: 例外が飛んでも直近のサーバ状態へ戻し、座
   assert.equal(r, -1, '例外を捕まえて -1 を返す（呼び出し元へ伝播させず、末尾のトーストを必ず出す）');
   assert.equal(env.renders.length, 2, '楽観更新の描画1回＋例外後に戻す描画1回の計2回のはず');
   assert.deepEqual(env.renders[1].seatParties[0].locks, [], '直近のサーバ状態へ戻る');
-  assert.equal(env.toasts.join(''), '座席の保存に失敗しました',
+  assert.equal(env.toasts.join(''), '座席の保存に失敗しました。もう一度お試しください',
     'グローバルの unhandledrejection 網の汎用文言（通信に失敗しました）ではなく、座席の保存に失敗したと分かる文言にする');
 });
 
