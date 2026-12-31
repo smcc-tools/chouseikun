@@ -341,7 +341,7 @@ input[type="text"]:focus, input[type="date"]:focus, input[type="time"]:focus, in
   text-decoration: underline; cursor: pointer; padding: 0; font-weight: 600; }
 .auth-note { font-size: 0.72rem; color: var(--text-muted); line-height: 1.6; margin-top: 8px; }
 .btn-remove {
-  background: none; border: none; color: var(--text-faint, #B6B3A2); font-size: 1.1rem;
+  background: none; border: none; color: var(--text-muted); font-size: 1.1rem;
   cursor: pointer; padding: 4px 8px; border-radius: 6px;
   transition: color 0.15s; flex-shrink: 0;
 }
@@ -395,8 +395,10 @@ input[type="text"]:focus, input[type="date"]:focus, input[type="time"]:focus, in
 .wl-expense .wl-actions { display: flex; gap: 4px; flex-shrink: 0; }
 .wl-expense .wl-actions button {
   background: none; border: none; cursor: pointer; padding: 4px 6px;
-  border-radius: 6px; font-size: 0.9rem; color: var(--text-faint, #B6B3A2);
+  border-radius: 6px; font-size: 1.02rem; color: var(--text-muted); position: relative;
 }
+/* 見た目はそのままで、押せる範囲だけ上下に広げる */
+.wl-expense .wl-actions button::after { content: ''; position: absolute; inset: -11px -2px; }
 .wl-expense .wl-actions button:hover { color: var(--clay); }
 .wl-empty { padding: 14px; text-align: center; color: var(--text-muted); font-size: 0.85rem; border: 1px dashed var(--border); border-radius: 10px; }
 .wl-form {
@@ -1088,6 +1090,15 @@ td.input-col { background: var(--brand-tint-soft, #F6F9F0); border-left: 1px sol
 }
 .register-btn:hover { background: var(--green-dark); }
 
+/* 自分の回答欄は日付のとなりに置く */
+td.input-col { padding: 3px 6px; }
+th.input-col input[type="text"] { height: 40px; font-size: 0.95rem; margin-bottom: 0; }
+.input-col .bulk-vote-btn { min-height: 36px; }
+#registerBtn { width: 100%; min-height: 44px; }
+.entry-closed .input-col { display: none; }
+.entry-closed table:not(:has(.preset-register-btn)):not(:has(.edit-btn.editing)) .register-row { display: none; }
+#openEntryBtn { width: 100%; min-height: 46px; margin-bottom: 14px; }
+
 /* ── 回答テーブル ── */
 .table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--border); background: #fff; }
 /* 回答入力への導線CTA（表が横スクロールするときだけ表示） */
@@ -1114,6 +1125,8 @@ td.date-cell.is-best::before { content: '★ '; color: var(--gold); }
   opacity: 1; transition: all 0.13s; display: inline-block; font-weight: 700;
 }
 .vote-btn:hover { background: var(--green-light); transform: translateY(-1px); }
+/* 回答するボタン：指で押し間違えない大きさ（ロックされている列は見るだけなので小さいまま） */
+td:not(.locked) > .vote-btns .vote-btn { width: 44px; height: 44px; padding: 0; font-size: 1.05rem; }
 .vote-btn.circle   { color: var(--green); }
 .vote-btn.triangle { color: var(--gold); }
 .vote-btn.cross    { color: var(--clay); }
@@ -1178,7 +1191,7 @@ tr.confirmed-row td.point-cell { color: var(--gold-text, #94701C); background: v
 .del-btn:hover { background: var(--clay-tint, #F7EAE6); }
 .vote-btns { display: flex; gap: 4px; justify-content: center; align-items: center; }
 td.locked .vote-btn { pointer-events: none; opacity: 0.4; }
-td.locked .note-input { pointer-events: none; color: #aaa; border-color: transparent; }
+td.locked .note-input { pointer-events: none; color: var(--text); border-color: transparent; }
 .note-row td { background: var(--row-hover, #FAFBF4); padding: 9px 10px; }
 .note-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 700; }
 .note-input {
@@ -1222,15 +1235,31 @@ td.locked .note-input { pointer-events: none; color: #aaa; border-color: transpa
   border-radius: 8px; font-size: 0.9rem; outline: none; text-align: right; background: var(--field-bg);
 }
 .settle-amount-input:focus { border-color: var(--green); background: #fff; }
-.settle-paid { display: flex; align-items: center; gap: 6px; }
-.settle-paid input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--green); cursor: pointer; }
-.settle-paid label { font-size: 0.85rem; cursor: pointer; }
+/* 支払済み：印だけを大きく置き、言葉は見出しに1回だけ。横に長い表でも隠れないよう右端に留める */
+.settle-paid { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin: 0; cursor: pointer; }
+.settle-paid input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(--green); cursor: pointer; }
+.settle-table .paid-col { text-align: center; white-space: nowrap; padding: 2px 4px; }
+/* 参加者の表：横に長くなっても、いちばん見たい「合計」と「支払済み」は右端に残す（次会ごとの金額が後ろを流れる） */
+.settle-table.for-guest :is(.paid-col, .total-col) { position: sticky; z-index: 1; background: var(--surface); }
+.settle-table.for-guest .paid-col { right: 0; width: 56px; min-width: 56px; max-width: 56px; box-sizing: border-box; }
+.settle-table.for-guest .total-col { right: 56px; }
+/* 後ろに金額が隠れているときだけ、合計との境目をはっきりさせる（「¥1,8¥9,200」とつながって読めないように） */
+/* 罫線をまとめた表（border-collapse）のセルには box-shadow が効かないので、細い帯を重ねる */
+.settle-table-wrap.scrolls .for-guest .total-col::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -14px; width: 14px; pointer-events: none;
+  background: linear-gradient(to left, var(--surface), transparent); border-right: 1px solid var(--green-mid);
+}
+.settle-table-wrap.scrolls .for-guest th.total-col::before { background: linear-gradient(to left, var(--table-head, #F4F2EA), transparent); }
+.settle-table.for-guest th:is(.paid-col, .total-col) { background: var(--table-head, #F4F2EA); }
+.settle-table.for-guest tbody tr:hover :is(.paid-col, .total-col) { background: var(--row-hover, #FAFBF4); }
+/* 支払済みの行は薄くするが、留めた合計だけは後ろの金額が透けないよう文字だけ薄くする */
+.settle-table.for-guest tr.paid td.total-col { opacity: 1; color: var(--text-muted) !important; }
 tr.paid td { opacity: 0.45; text-decoration: line-through; }
 tr.paid td:last-child { opacity: 1; text-decoration: none; }
 .settle-diff { font-size: 0.8rem; }
 .settle-diff.over { color: var(--clay); }
 .settle-diff.under { color: var(--green); }
-.settle-name { font-weight: 600; }
+.settle-name { font-weight: 600; min-width: calc(5em + 14px); }
 .settle-amount-cell { text-align: right; font-weight: 700; }
 .settle-banner { border-radius: 10px; padding: 11px 16px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .settle-banner-ok { background: var(--green-light); border: 1.5px solid var(--green-mid); color: var(--green); }
@@ -1260,6 +1289,23 @@ tr.paid td:last-child { opacity: 1; text-decoration: none; }
 .branch-ac-item { padding: 10px 14px; cursor: pointer; font-size: 0.88rem; color: var(--text); border-bottom: 1px solid var(--line-soft); }
 .branch-ac-item:last-child { border-bottom: none; }
 .branch-ac-item:hover, .branch-ac-item.active { background: var(--green-light); color: var(--green); }
+
+/* お店へのリンク：1行に収まる短い言葉で、3つ同じ幅 */
+.btn.venue-link { flex: 1; min-height: 46px; padding: 0 6px; font-size: 0.86rem; white-space: nowrap; text-align: center; }
+a.btn { text-decoration: none; }
+
+/* スマホの幹事：確定・削除を日付の下に置き、日付の欄を細くしてほかの人の回答を見せる */
+@media (max-width: 767px) {
+  .date-actions { display: flex; gap: 6px; margin-top: 6px; }
+  .date-actions button { margin: 0; min-height: 34px; padding: 0 12px; font-size: 0.78rem; }
+  td.date-cell .confirmed-flag { display: block; width: max-content; margin: 0 0 5px; }
+}
+/* いちばん狭いスマホでも、◯△✕が3つとも画面に入る幅にする */
+@media (max-width: 359px) {
+  td.input-col > .vote-btns .vote-btn { width: 37px; }
+  td.input-col { padding-left: 4px; padding-right: 4px; }
+  th.input-col { width: 128px; max-width: 128px; }
+}
 
 /* ── 日程削除ボタン ── */
 .date-del-btn {
@@ -1433,6 +1479,8 @@ body.gourmet-open #gFrame {
   .settle-summary-item .val { font-size: 1.15rem; }
   /* 精算表：狭い画面では余白と入力幅を圧縮（インラインwidthより優先させるため!important） */
   .settle-table th, .settle-table td { padding: 9px 6px; }
+  .settle-table.for-guest :is(th, td) { padding-left: 4px; padding-right: 4px; font-size: 0.84rem; }
+  .settle-table.for-guest th.paid-col { font-size: 0.72rem; letter-spacing: 0; padding: 0; }
   .settle-amount-input, select.settle-weight { width: 74px !important; }
   table { font-size: 0.82rem; }
   th, td { padding: 8px 5px; }
@@ -2396,9 +2444,9 @@ body.gourmet-open #gFrame {
       </div>
     </a>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <a id="venueRouteBtn" href="#" target="_blank" rel="noopener" class="btn btn-primary" style="display:none;font-size:0.82rem;padding:8px 16px;flex:1;justify-content:center;text-align:center;">現在地からのルート（Googleマップ）</a>
-      <a id="venueShopMapBtn" href="#" target="_blank" rel="noopener" class="btn btn-secondary" style="display:none;font-size:0.82rem;padding:8px 16px;flex:1;justify-content:center;text-align:center;">Google店舗情報</a>
-      <a id="venueShopUrlBtn" href="#" target="_blank" rel="noopener" class="btn btn-secondary" style="display:none;font-size:0.82rem;padding:8px 16px;flex:1;justify-content:center;text-align:center;">食べログで見る</a>
+      <a id="venueRouteBtn" href="#" target="_blank" rel="noopener" class="btn btn-primary venue-link" aria-label="現在地からのルート（Googleマップ）" style="display:none;">ルート案内</a>
+      <a id="venueShopMapBtn" href="#" target="_blank" rel="noopener" class="btn btn-secondary venue-link" aria-label="店舗情報（Googleマップ）" style="display:none;">店舗情報</a>
+      <a id="venueShopUrlBtn" href="#" target="_blank" rel="noopener" class="btn btn-secondary venue-link" style="display:none;">食べログ</a>
     </div>
     <div id="venueNoteRow" style="display:none;font-size:0.85rem;color:var(--text-muted);margin-top:10px;line-height:1.6;white-space:pre-wrap;"></div>
   </div>
@@ -5623,7 +5671,7 @@ body.gourmet-open #gFrame {
       <input type="text" id="newName" placeholder="名前を入力">
       ${bulkVoteRowHtml()}
     </th>`;
-    return existing + inputCol;
+    return inputCol + existing; // 自分の回答欄は日付のとなり（右端だと、人が増えるほど画面の外に出て見つからない）
   }
 
   function buildDateRows(dates, entries, counts, confirmedDate) {
@@ -5655,9 +5703,9 @@ body.gourmet-open #gFrame {
         : '';
       const confirmedFlag = isConfirmed ? '<span class="confirmed-flag"><span class="cf-emoji">🎉</span> 確定</span>' : '';
       return `<tr class="${isConfirmed?'confirmed-row':''}">
-        <td class="date-cell${isBest&&!isConfirmed?' is-best':''}">${confirmedFlag}${dateLabel}${confirmBtn}${deleteDateBtn}</td>
-        ${cells}
+        <td class="date-cell${isBest&&!isConfirmed?' is-best':''}">${confirmedFlag}${dateLabel}${isHost ? `<span class="date-actions">${confirmBtn}${deleteDateBtn}</span>` : ''}</td>
         ${inputCell}
+        ${cells}
         <td class="point-cell${isBest&&!isConfirmed?' is-best':''}">${countStr}</td>
       </tr>`;
     }).join('');
@@ -5693,7 +5741,7 @@ body.gourmet-open #gFrame {
     const inputCell = `<td class="input-col">
       <textarea id="newNote" rows="1" placeholder="備考（任意）" style="width:100%;padding:5px 8px;border:1.5px solid var(--green-mid);border-radius:6px;font-size:0.82rem;outline:none;resize:none;overflow:hidden;font-family:inherit;line-height:1.5;"></textarea>
     </td>`;
-    return `<tr class="note-row"><td class="date-cell note-label">備考</td>${cells}${inputCell}<td></td></tr>`;
+    return `<tr class="note-row"><td class="date-cell note-label">備考</td>${inputCell}${cells}<td></td></tr>`;
   }
 
   // 備考の textarea を内容の高さに合わせる。行数が変わるたびに呼ぶ必要があるので、
@@ -6023,7 +6071,7 @@ body.gourmet-open #gFrame {
       const urlBtn = document.getElementById('venueShopUrlBtn');
       if (shopUrl && !hasPreview) {
         urlBtn.href = shopUrl;
-        urlBtn.textContent = isTabelog ? '食べログで見る' : 'お店のページを見る';
+        urlBtn.textContent = isTabelog ? '食べログ' : 'お店のページ';
         urlBtn.style.display = 'inline-flex';
       } else {
         urlBtn.style.display = 'none';
@@ -8230,6 +8278,7 @@ body.gourmet-open #gFrame {
   }
   function clearAnswerDraft() { try { localStorage.removeItem(answerDraftKey()); } catch (_) {} }
   let _answerDraftLoaded = false;
+  let _hostEntryOpen = false; // 幹事が「＋ 回答を入れる」を押したか
 
   function renderTable(dates, participants, confirmedDate, participantOrder) {
     const wrap = document.getElementById('tableWrap');
@@ -8264,12 +8313,12 @@ body.gourmet-open #gFrame {
           <button class="register-btn edit-register-btn" data-name="${escHtml(name)}" style="display:none;">登録する</button>
          </td>`;
     }).join('');
-    const registerRow = `<tr>
+    const registerRow = `<tr class="register-row">
       <td class="date-cell"></td><!-- 先頭列は他の行と同様に sticky 固定（横スクロールでこの行だけ流れないように） -->
-      ${registerCells}
       <td class="input-col">
         <button class="register-btn" id="registerBtn">登録する</button>
       </td>
+      ${registerCells}
       <td></td>
     </tr>`;
 
@@ -8331,7 +8380,11 @@ body.gourmet-open #gFrame {
       });
     });
 
+    // 幹事は主に回答を見るので、自分の回答欄は押したときだけ出す（まだ誰もいない・書きかけがあるときは出しておく）
+    const entryOpen = !isHost || _hostEntryOpen || !allEntries.length || !!savedInput.newName || !!savedInput.newNote || Object.keys(savedInput.newVotes).length > 0;
+    wrap.classList.toggle('entry-closed', !entryOpen);
     wrap.innerHTML = `
+      ${entryOpen ? '' : '<button type="button" class="btn btn-secondary" id="openEntryBtn">＋ 回答を入れる</button>'}
       <div class="table-wrap">
         <table>
           <thead><tr>
@@ -8400,6 +8453,13 @@ body.gourmet-open #gFrame {
     attachNoteHandlers(wrap);
     attachDeleteHandlers(wrap, dates);
     if (isHost) attachDateEditHandlers(wrap, dates);
+    wrap.querySelector('#openEntryBtn')?.addEventListener('click', () => {
+      _hostEntryOpen = true;
+      if (rerenderCurrentEvent) rerenderCurrentEvent();
+      const tw = wrap.querySelector('.table-wrap');
+      if (tw) tw.scrollLeft = 0;
+      wrap.querySelector('#newName')?.focus({ preventScroll: true });
+    });
     const keepDraft = () => saveAnswerDraft(wrap, dates);
     wrap.querySelectorAll('#newName, #newNote').forEach(el => el.addEventListener('input', keepDraft));
     wrap.querySelectorAll('.vote-btn[data-new-idx], .bulk-vote-btn:not([data-bulk-name])').forEach(el => el.addEventListener('click', keepDraft));
@@ -8510,7 +8570,10 @@ body.gourmet-open #gFrame {
         });
         // 重複名チェック（正規化・最新データで判定）
         const existingP = (latestEventData && latestEventData.participants) || {};
-        if (Object.keys(existingP).some(n => normalizeName(n) === normalizeName(rawName))) {
+        const sameName = Object.keys(existingP).find(n => normalizeName(n) === normalizeName(rawName));
+        // 幹事が先に名前だけ入れてあった人なら、その人の列への回答として受け取る
+        const presetName = sameName !== undefined && isPresetEntry(existingP[sameName], dates.length) ? sameName : null;
+        if (sameName !== undefined && presetName === null) {
           showToast('同じ名前が既に登録されています');
           return;
         }
@@ -8520,11 +8583,11 @@ body.gourmet-open #gFrame {
         // （runTransaction だとサーバ往復まで反映されず、リロードまで列がブランクになるため）。
         const newOrder = [...((latestEventData && latestEventData.participantOrder) || []), rawName];
         try {
-          await updateDoc(doc(db, 'events', eventId), {
-            [`participants.${rawName}`]: votes,
-            participantOrder: newOrder,
-          });
+          await updateDoc(doc(db, 'events', eventId), presetName !== null
+            ? { [`participants.${presetName}`]: { ...existingP[presetName], ...votes, _joinedAt: existingP[presetName]._joinedAt || votes._joinedAt } }
+            : { [`participants.${rawName}`]: votes, participantOrder: newOrder });
           clearAnswerDraft();
+          _hostEntryOpen = false;
           showToast(`${rawName} さんの回答を登録しました`, { art: true });
           if (rerenderCurrentEvent) rerenderCurrentEvent(); // 念のため最新データで即再描画
         } catch (e) {
@@ -9357,16 +9420,13 @@ body.gourmet-open #gFrame {
         </td>`;
       }).join('');
 
-      const totalCell = `<td class="settle-amount-cell" id="ptotal-${ri}" style="font-weight:700;color:var(--green);">¥${personTotal.toLocaleString()}</td>`;
+      const totalCell = `<td class="settle-amount-cell total-col" id="ptotal-${ri}" style="font-weight:700;color:var(--green);">¥${personTotal.toLocaleString()}</td>`;
       const diffCell  = readOnly ? '' : `<td class="settle-diff" id="diff-${ri}"></td>`;
       // 幹事の行には支払済チェックを出さない（幹事は集金する側なので）
       const isOrganizer = organizer && normalizeName(name) === normalizeName(organizer);
       const paidCell  = isOrganizer
         ? `<span style="font-size:0.75rem;color:var(--gold);font-weight:700;">幹事</span>`
-        : `<div class="settle-paid">
-             <input type="checkbox" id="paid-${ri}" class="paid-check" data-name="${en}" data-ri="${ri}" ${isPaid?'checked':''}>
-             <label for="paid-${ri}">支払済み</label>
-           </div>`;
+        : `<label class="settle-paid"><input type="checkbox" id="paid-${ri}" class="paid-check" data-name="${en}" data-ri="${ri}" aria-label="${en} 支払済み" ${isPaid?'checked':''}></label>`;
       const nameCell = isOrganizer
         ? `<td class="settle-name">${en} <span style="display:inline-block;margin-left:6px;font-size:0.66rem;background:var(--gold);color:#fff;padding:1px 6px;border-radius:4px;font-weight:700;">幹事</span></td>`
         : `<td class="settle-name">${en}</td>`;
@@ -9375,15 +9435,15 @@ body.gourmet-open #gFrame {
         ${partyCells}
         ${totalCell}
         ${diffCell}
-        <td>${paidCell}</td>
+        <td class="paid-col">${paidCell}</td>
       </tr>`;
     }).join('');
 
-    return `<div class="settle-table-wrap"><table class="settle-table">
+    return `<div class="settle-table-wrap"><table class="settle-table${readOnly ? ' for-guest' : ''}">
       <thead><tr>
-        <th>名前</th>${partyHeaders}<th>合計</th>
+        <th>名前</th>${partyHeaders}<th class="total-col">合計</th>
         ${readOnly ? '' : '<th>均等との差</th>'}
-        <th>状態</th>
+        <th class="paid-col">支払済み</th>
       </tr></thead>
       <tbody>${rows}</tbody>
     </table></div>`;
@@ -9498,6 +9558,9 @@ body.gourmet-open #gFrame {
       if (banner) updateSettleBanner(banner, currentCollected - curTotal, curTotal, currentCollected);
     }
     updateDiffs();
+
+    const tableWrap = result.querySelector('.settle-table-wrap');
+    if (tableWrap) tableWrap.classList.toggle('scrolls', tableWrap.scrollWidth > tableWrap.clientWidth + 1);
 
     // 支払済みチェック（ホスト・参加者共通。Rulesでsettle.paidのみ許可）
     result.querySelectorAll('.paid-check').forEach(cb => {
