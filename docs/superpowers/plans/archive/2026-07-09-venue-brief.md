@@ -18,7 +18,7 @@
 - Gemini API エンドポイント: `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent`
 - `tools: [{ googleSearchRetrieval: {} }]` で Google 検索 grounding 有効化
 - テスト環境優先ワークフロー: `test/index.html` に実装 → 実機確認 → root promote
-- Firebase project: `chouseikun-tabel` / account: `takedakyoichi0926@gmail.com`
+- Firebase project: `chouseikun-tabel` / account: `（管理用アカウント）`
 - 生成JSONスキーマ: `{ overview: string, dishes: [{ name, why }] × 3 }`
 - Rate limit: 同一ホストが5秒以内の連続呼び出しは 429（サーバ側）
 - Function timeout 45秒、メモリ 256MB
@@ -129,7 +129,7 @@ exports.generateVenueBrief = onCall({
 
 ```bash
 cd /Users/kyoichi/Downloads/Claud用/日程調整アプリ
-firebase deploy --only functions:generateVenueBrief --project chouseikun-tabel --account takedakyoichi0926@gmail.com 2>&1 | tail -15
+firebase deploy --only functions:generateVenueBrief --project chouseikun-tabel --account （管理用アカウント） 2>&1 | tail -15
 ```
 
 期待: `Deploy complete!` と `Function URL (generateVenueBrief)` が出力される。
@@ -645,7 +645,7 @@ node --test venueBrief/tests/queries.test.js venueBrief/tests/prompt.test.js
 
 ```bash
 cd /Users/kyoichi/Downloads/Claud用/日程調整アプリ
-firebase deploy --only functions:generateVenueBrief --project chouseikun-tabel --account takedakyoichi0926@gmail.com 2>&1 | tail -12
+firebase deploy --only functions:generateVenueBrief --project chouseikun-tabel --account （管理用アカウント） 2>&1 | tail -12
 ```
 
 期待: `Deploy complete!`。

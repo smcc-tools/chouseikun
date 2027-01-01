@@ -120,7 +120,7 @@ await ref.update({
 
 ### デプロイ順
 1. functions のテストを追加・実装 → `node --test` 全パス
-2. `firebase deploy --only functions:generateVenueBrief --project chouseikun-tabel --account takedakyoichi0926@gmail.com`
+2. `firebase deploy --only functions:generateVenueBrief --project chouseikun-tabel --account （管理用アカウント）`
    （**functions は test 分離が無く直接本番**。ただし generateVenueBrief は明示的呼び出しで既存データ非破壊、
    次回生成分から Pro になるだけ）
 3. **ユーザーが実機で生成 → 概要・メニュー・コース特徴の品質を確認**

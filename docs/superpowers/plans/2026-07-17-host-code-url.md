@@ -13,7 +13,7 @@
 - スペック: `docs/superpowers/specs/2026-07-17-host-code-url-design.md`（要件が正）
 - フロント編集対象は **`test/index.html` のみ**（root は promote 経由）
 - functions テスト: `cd functions && npm test`（既存74件が回帰基準。glob拡張時は hostCode を追加）
-- デプロイ: `firebase deploy --only <target> --project chouseikun-tabel --account takedakyoichi0926@gmail.com`
+- デプロイ: `firebase deploy --only <target> --project chouseikun-tabel --account （管理用アカウント）`
 - コード形式: `randomId(20)`（英小文字+数字、フロント既存関数）。検証は `/^[a-z0-9]{20}$/`
 - URL形式: `?event=<id>&hostcode=<code>`。引き換え後は成否に関わらず URL から hostcode を除去
 - エラーマップ: UNAUTHENTICATED→unauthenticated / INVALID_ARG→invalid-argument / RATE_LIMITED→resource-exhausted / INVALID_CODE→permission-denied / 他→internal
@@ -43,7 +43,7 @@
 
 - [ ] **Step 2: デプロイ**
 
-Run: `firebase deploy --only firestore:rules --project chouseikun-tabel --account takedakyoichi0926@gmail.com`
+Run: `firebase deploy --only firestore:rules --project chouseikun-tabel --account （管理用アカウント）`
 Expected: `✔ Deploy complete!`
 
 - [ ] **Step 3: Commit**
@@ -176,7 +176,7 @@ Expected: 構文OK・77件全 PASS（74+新規3）
 
 - [ ] **Step 6: デプロイ**
 
-Run: `firebase deploy --only functions:claimHostByCode --project chouseikun-tabel --account takedakyoichi0926@gmail.com`
+Run: `firebase deploy --only functions:claimHostByCode --project chouseikun-tabel --account （管理用アカウント）`
 Expected: `✔ Deploy complete!`（新規関数）
 
 - [ ] **Step 7: Commit**

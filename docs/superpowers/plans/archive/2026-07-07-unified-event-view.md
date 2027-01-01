@@ -12,7 +12,7 @@
 
 - 変更対象は `test/index.html` と `firestore.rules` のみ（本番 root `index.html` は触らない。承認後に別途 promote）。
 - ブランチは `feature/unified-event-view`（`main` から分岐済み）。
-- Firebase/gcloud は `--project chouseikun-tabel --account takedakyoichi0926@gmail.com`。
+- Firebase/gcloud は `--project chouseikun-tabel --account （管理用アカウント）`。
 - テストランナー非搭載。各タスクの検証は「抽出した `<script type="module">` を `node --check`」＋コードレビュー＋（最終）ユーザーのブラウザ実機確認（`/chouseikun/test/`）。ブラウザ自動E2Eは不可（Googleログイン要）。
 - `activeView` ∈ `'scheduleCreate' | 'schedule' | 'announce' | 'seating' | 'walica' | 'settle'`。`gourmet`（お店検索）はホスト専用作業画面で `activeView` の値にはしない。
 - 旧データ互換：`activeView` 未設定なら `data.walica?'walica':data.seating?'seating':data.settleOnly?'settle':'schedule'` に読み替える（書込なし）。
@@ -66,7 +66,7 @@
 
 Run:
 ```bash
-cd /Users/kyoichi/Downloads/Claud用/日程調整アプリ && firebase deploy --only firestore:rules --project chouseikun-tabel --account takedakyoichi0926@gmail.com
+cd /Users/kyoichi/Downloads/Claud用/日程調整アプリ && firebase deploy --only firestore:rules --project chouseikun-tabel --account （管理用アカウント）
 ```
 Expected: `Deploy complete!`
 

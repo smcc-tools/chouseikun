@@ -14,7 +14,7 @@
 - フロントの編集対象は **`test/index.html` のみ**（root `index.html` は promote スクリプト経由。直接編集禁止）
 - functions テスト実行: `cd functions && npm test`（= `node --test venueBrief/tests/*.test.js`。orderPlan 追加時に glob を広げる）
 - フロントテスト実行: `node --test tests/frontend/*.test.js`（リポジトリルートから）
-- functions デプロイ: `firebase deploy --only functions:suggestOrderPlan --project chouseikun-tabel --account takedakyoichi0926@gmail.com`
+- functions デプロイ: `firebase deploy --only functions:suggestOrderPlan --project chouseikun-tabel --account （管理用アカウント）`
 - Firestore の読み書き・ルール変更は**一切なし**
 - UI文言は日本語。「実在確認できたメニューのみ」方針（推測で埋めない）
 - コミットメッセージ末尾: `Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>`
@@ -875,7 +875,7 @@ git commit -m "test(order-plan): プラン描画のXSS・数量・空入力の�
 
 - [ ] **Step 1: functions を本番デプロイ**
 
-Run: `firebase deploy --only functions:suggestOrderPlan --project chouseikun-tabel --account takedakyoichi0926@gmail.com`
+Run: `firebase deploy --only functions:suggestOrderPlan --project chouseikun-tabel --account （管理用アカウント）`
 Expected: `✔ Deploy complete!`（新規関数として作成される）
 
 - [ ] **Step 2: test/ を push して検証環境へ**

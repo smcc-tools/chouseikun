@@ -118,7 +118,7 @@ test 環境のみに存在する以下を撤去する（本番 root は未反映
 
 ## ロールアウト
 
-[[test-first-deploy-workflow]] に従う：`test/index.html` に実装 → 検証 → ユーザー承認後に本番(root)へ promote。Firestoreルール変更は `firebase deploy --only firestore:rules --project chouseikun-tabel --account takedakyoichi0926@gmail.com`。
+[[test-first-deploy-workflow]] に従う：`test/index.html` に実装 → 検証 → ユーザー承認後に本番(root)へ promote。Firestoreルール変更は `firebase deploy --only firestore:rules --project chouseikun-tabel --account （管理用アカウント）`。
 
 ## リスク・留意
 

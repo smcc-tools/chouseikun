@@ -231,11 +231,11 @@ user:
 #    - プロジェクト chouseikun-tabel に紐付ける（既存プロジェクト選択）
 # 2. Firebase Secrets に登録:
 firebase functions:secrets:set GEMINI_API_KEY --project chouseikun-tabel \
-  --account takedakyoichi0926@gmail.com
+  --account （管理用アカウント）
 
 # 関数デプロイ
 firebase deploy --only functions:generateVenueBrief --project chouseikun-tabel \
-  --account takedakyoichi0926@gmail.com
+  --account （管理用アカウント）
 ```
 
 **CSE は使用しない**：Google Custom Search JSON API は 2027/1/1 でサービス終了予定 + 「ウェブ全体を検索」設定廃止のため採用せず、Gemini の Google Search grounding 機能に一本化する。
